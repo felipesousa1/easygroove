@@ -335,9 +335,11 @@
 }
 
 .add-instrument-menu {
-  position: absolute;
-  bottom: calc(100% + 8px);
+  position: fixed; /* posição calculada em ui/instrument.js (abre para cima ou para baixo conforme o espaço) */
+  top: 0;
   left: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
   background-color: #ffffff;
   border: 1.5px solid var(--color-gray-border);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
@@ -347,7 +349,7 @@
   display: none !important;
   flex-direction: column;
   gap: 2px;
-  z-index: 110;
+  z-index: 2000; /* acima do cabeçalho (1000) e da régua de compassos */
 }
 
 .add-instrument-menu.visible {

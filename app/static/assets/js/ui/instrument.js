@@ -27,10 +27,41 @@ export function setupInstrumentControlEvents() {
             addInstDropdown.appendChild(item);
         });
 
+        // O menu vai para o <body> e fica "fixed": dentro da barra lateral ele ficava atrás do cabeçalho e da régua de
+        // compassos (outro contexto de empilhamento) e era cortado pelo container rolável. A posição é calculada na área
+        // visível do editor: abre para baixo se couber, senão para cima, e rola por dentro se nem assim couber.
+        document.body.appendChild(addInstDropdown);
+        addInstDropdown.addEventListener("click", (e) => e.stopPropagation()); // clicar na barra de rolagem não fecha
+        const GAP = 8;
+        const placeAddMenu = () => {
+            const btn = addInstBtn.getBoundingClientRect();
+            const area = document.querySelector(".score-viewport")?.getBoundingClientRect();
+            const minTop = (area ? area.top : 0) + GAP; // abaixo do cabeçalho do app
+            const maxBottom = window.innerHeight - GAP;
+
+            addInstDropdown.style.maxHeight = "";
+            const height = Math.min(addInstDropdown.scrollHeight + 4, maxBottom - minTop); // + bordas
+
+            let top = btn.bottom + GAP;
+            if (top + height > maxBottom) top = btn.top - GAP - height;
+            top = Math.min(Math.max(top, minTop), maxBottom - height); // botão fora da tela: fica na área visível
+
+            const width = addInstDropdown.offsetWidth;
+            addInstDropdown.style.top = `${top}px`;
+            addInstDropdown.style.left = `${Math.max(GAP, Math.min(btn.left, window.innerWidth - width - GAP))}px`;
+            addInstDropdown.style.maxHeight = `${height}px`;
+        };
+        const closeAddMenu = () => addInstDropdown.classList.remove("visible");
+
         addInstBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            addInstDropdown.classList.toggle("visible");
+            const opening = !addInstDropdown.classList.contains("visible");
+            addInstDropdown.classList.toggle("visible", opening);
+            if (opening) placeAddMenu();
         });
+        // Fixo na tela: se a página rolar ou a janela mudar de tamanho, fecha em vez de ficar solto do botão
+        document.querySelector(".score-viewport")?.addEventListener("scroll", closeAddMenu, { passive: true });
+        window.addEventListener("resize", closeAddMenu);
     }
 
     if (sidebarList) {
