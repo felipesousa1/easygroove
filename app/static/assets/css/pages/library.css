@@ -135,10 +135,19 @@
   transition: all 0.15s ease;
 }
 
+/* Hover igual ao dos demais itens: inativo cinza (como as coleções); ativo um roxo um pouco mais claro (como os botões roxos) */
+.lib-btn-primary:hover {
+  background-color: var(--color-gray-hover);
+}
+
 .lib-btn-primary.active {
   background-color: #360566;
   color: #ffffff;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+}
+
+.lib-btn-primary.active:hover {
+  background-color: #4a0a8a;
 }
 
 .lib-subtitle {
@@ -645,10 +654,15 @@
   color: var(--color-text-main);
 }
 
+/* Inativo: liso como os itens de coleção (sem borda) e com o mesmo hover cinza. O seletor com id vence .lib-btn-primary,
+   então o hover precisa ser repetido aqui (antes a borda cinza e o fundo transparente anulavam o hover) */
 #btn-all-arrangements:not(.active) {
   background-color: transparent;
   color: var(--color-text, #1e293b);
-  border: 1px solid var(--color-border, #e2e8f0);
+}
+
+#btn-all-arrangements:not(.active):hover {
+  background-color: var(--color-gray-hover);
 }
 
 
