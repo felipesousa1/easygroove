@@ -1127,21 +1127,21 @@
 .lib-footer-inner {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
-  gap: 40px;
+  gap: 32px;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 40px 28px 40px;
+  padding: 24px 40px 16px 40px;
 }
 
 .lib-footer-col {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 6px;
 }
 
 .lib-footer-col h4 {
-  margin: 0 0 4px 0;
+  margin: 0 0 2px 0;
   font-family: 'Montserrat', sans-serif;
   font-size: 1rem;
   font-weight: 700;
@@ -1151,7 +1151,7 @@
   margin: 0;
   max-width: 340px;
   font-size: 0.9rem;
-  line-height: 1.55;
+  line-height: 1.45;
   opacity: 0.85;
 }
 
@@ -1188,38 +1188,23 @@
 }
 
 
-.lib-footer-social {
-  display: flex;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.lib-footer-social a {
-  display: flex;
+.lib-footer-col a.lib-footer-github {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.12);
-  transition: background-color 0.15s ease;
+  gap: 6px;
 }
 
-.lib-footer-social a:hover {
-  background-color: rgba(255, 255, 255, 0.25);
-}
-
-.lib-footer-social svg {
-  width: 20px;
-  height: 20px;
+.lib-footer-github svg {
+  width: 16px;
+  height: 16px;
 }
 
 .lib-footer-bottom {
   border-top: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 14px 40px;
+  padding: 10px 40px;
   text-align: center;
   font-family: 'Montserrat', sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   opacity: 0.9;
 }
 
@@ -1254,8 +1239,12 @@
   }
 
   .lib-footer-inner {
-    padding: 32px 20px 20px 20px;
-    gap: 28px;
+    padding: 20px 20px 14px 20px;
+    gap: 20px;
+  }
+
+  .lib-footer-bottom {
+    padding: 10px 20px;
   }
 }
 
@@ -1301,7 +1290,7 @@
 
   .lib-footer-inner {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 16px;
   }
 }
 

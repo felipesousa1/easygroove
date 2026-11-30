@@ -2,7 +2,7 @@
 SITE = {
     "nome": "EasyGroove",
     "versao": "0.1.0",
-    "descricao": "Partituras simplificadas de percussão de samba para escrever, ouvir e organizar.",
+    "descricao": "Plataforma para escrever, ouvir e organizar partituras simplificadas de percussão dos ritmos brasileiros.",
     "email": "contato.easygroove@gmail.com",
     "github": "https://github.com/felipesousa1/easygroove",
 }
