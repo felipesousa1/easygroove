@@ -1,11 +1,16 @@
+/* ==========================================
+   TELA DE LOGIN
+   Esquerda: identidade (gradiente roxo, partitura decorativa). Direita: formulários (login, cadastro, recuperação).
+   ========================================== */
 .login-body {
   margin: 0;
   padding: 0;
   height: 100vh;
+  height: 100dvh;
   width: 100vw;
   background-color: #ffffff;
   overflow: hidden;
-  font-family: 'Montserrat', -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 .login-split-layout {
@@ -14,30 +19,76 @@
   width: 100%;
 }
 
+/* ---------- Painel esquerdo ---------- */
 .login-left {
   flex: 1.2;
-  background-color: #360566;
+  position: relative;
+  overflow: hidden;
   color: #ffffff;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 60px 40px;
-  position: relative;
+  padding: 60px 56px;
+  background:
+    radial-gradient(900px 520px at 0% 0%, rgba(124, 58, 237, 0.55) 0%, transparent 65%),
+    radial-gradient(700px 500px at 100% 100%, rgba(167, 91, 255, 0.3) 0%, transparent 60%),
+    linear-gradient(155deg, #2a0450 0%, #360566 55%, #4a0a8a 100%);
+}
+
+.login-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+}
+
+.login-glow-a {
+  width: 340px;
+  height: 340px;
+  top: -120px;
+  right: -80px;
+  background: rgba(168, 85, 247, 0.35);
+}
+
+.login-glow-b {
+  width: 280px;
+  height: 280px;
+  bottom: -90px;
+  left: 30%;
+  background: rgba(99, 102, 241, 0.28);
+}
+
+.login-brand {
+  position: absolute;
+  top: 40px;
+  left: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.login-brand-logo {
+  height: 34px;
+  filter: brightness(0) invert(1);
 }
 
 .login-left-content {
-  max-width: 590px;
+  position: relative;
+  max-width: 560px;
   width: 100%;
 }
 
 .login-heading {
-  font-weight: 700;
-  font-size: 3.75rem;
-  line-height: 1.2;
-  margin-bottom: 24px;
-  color: #F4F3F6;
-  letter-spacing: -0.5px;
+  font-weight: 800;
+  font-size: 3.6rem;
+  line-height: 1.12;
+  margin: 0 0 20px 0;
+  color: #ffffff;
+  letter-spacing: -1px;
 }
 
 .drum-emoji {
@@ -46,70 +97,98 @@
 }
 
 .login-subtitle {
-  font-family: 'Inter', sans-serif;
   font-weight: 400;
-  font-size: 1.75rem;
-  line-height: 1.4;
+  font-size: 1.3rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 480px;
+  margin: 0;
+}
+
+/* Trecho de partitura: o mesmo vocabulário visual do editor, esmaecendo para a direita */
+.login-score {
+  position: relative; /* no fluxo, logo abaixo do texto: texto e desenho são centralizados juntos na vertical */
+  align-self: center;
+  width: 100%; /* a largura do painel, já descontado o padding */
+  max-width: 900px;
+  margin-top: 56px;
   color: #ffffff;
+  opacity: 0.6;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 78%, transparent 100%);
 }
 
 .login-footer {
   position: absolute;
-  bottom: 40px;
+  bottom: 32px;
   left: 0;
   width: 100%;
   text-align: center;
-  font-size: 1.1rem;
+  font-size: 0.9rem;
   font-weight: 400;
-  opacity: 0.8;
+  opacity: 0.65;
 }
 
+/* ---------- Painel direito ---------- */
 .login-right {
   flex: 1;
-  background-color: #ffffff;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow-y: auto; /* telas baixas: o formulário rola em vez de ser cortado */
   padding: 40px;
+  background: linear-gradient(180deg, #ffffff 0%, #faf8ff 100%);
 }
 
 .login-form-container {
   width: 100%;
   max-width: 400px;
+  margin: auto; /* centraliza sem cortar o topo quando o conteúdo é mais alto que a tela */
   display: flex;
   flex-direction: column;
 }
 
+/* A marca já aparece no painel roxo */
 .login-logo-wrapper {
-  text-align: center;
-  margin-bottom: 48px;
+  display: none;
 }
 
-.login-logo {
-  height: 80px;
-  margin-bottom: 12px;
+.login-form-container > div[id$="-section"] {
+  animation: login-in 0.4s ease both;
 }
 
-.login-brand-text {
-  font-size: 2rem;
-  font-weight: 800;
-  color: #360566;
+@keyframes login-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-form-container > div[id$="-section"] {
+    animation: none;
+  }
 }
 
 .login-form-title {
-  font-family: 'Inter', sans-serif;
-  font-size: 1.75rem;
-  font-weight: 600;
-  color: #000000;
-  margin-bottom: 24px;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #1f0a3a;
+  margin: 0 0 6px;
+}
+
+.login-form-sub {
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: #64748b;
+  margin: 0 0 26px;
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
+/* ---------- Campos ---------- */
 .input-group {
   position: relative;
   width: 100%;
@@ -117,101 +196,242 @@
 
 .input-icon {
   position: absolute;
-  left: 14px;
+  left: 15px;
   top: 50%;
   transform: translateY(-50%);
   width: 20px;
   height: 20px;
-  color: #313131;
-  opacity: 0.6;
+  color: #94a3b8;
   pointer-events: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.15s ease;
+}
+
+.input-icon svg,
+.input-toggle svg {
+  width: 100%;
+  height: 100%;
+}
+
+.input-group:focus-within .input-icon {
+  color: #5b21b6;
 }
 
 .input-group input {
-  font-family: 'Inter', sans-serif;
+  font-family: inherit;
   width: 100%;
-  height: 48px;
-  background-color: rgba(49, 49, 49, 0.08);
-  border: 1.5px solid transparent;
-  border-radius: 10px;
-  padding: 0 16px 0 44px;
-  font-size: 1.1rem;
-  color: #313131;
+  height: 50px;
+  background-color: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0 46px 0 46px;
+  font-size: 1rem;
+  color: #0f172a;
   outline: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
 .input-group input::placeholder {
-  color: rgba(49, 49, 49, 0.5);
+  color: #94a3b8;
+}
+
+.input-group input:hover {
+  border-color: #cbd5e1;
 }
 
 .input-group input:focus {
-  border-color: #360566;
+  border-color: #5b21b6;
   background-color: #ffffff;
-  box-shadow: 0 0 0 3px rgba(54, 5, 102, 0.1);
+  box-shadow: 0 0 0 4px rgba(91, 33, 182, 0.12);
 }
 
+/* Mostrar / ocultar senha */
+.input-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.input-toggle:hover,
+.input-toggle:focus-visible {
+  color: #360566;
+  background-color: rgba(54, 5, 102, 0.08);
+  outline: none;
+}
+
+/* ---------- Mensagens ---------- */
+.form-msg {
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.form-msg-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+
+.form-msg-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+/* ---------- Links e botões ---------- */
 .forgot-password-link {
   text-align: right;
-  margin-top: -12px;
+  margin-top: -6px;
 }
 
 .forgot-password-link a,
 .signup-link a {
-  font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
-  color: #000000;
-  text-decoration: underline;
+  color: #5b21b6;
+  font-weight: 600;
+  text-decoration: none;
   transition: color 0.15s ease;
+}
+
+.forgot-password-link a {
+  font-size: 0.9rem;
 }
 
 .forgot-password-link a:hover,
 .signup-link a:hover {
   color: #360566;
-}
-
-.signup-link a {
-  color: #360566;
-  font-weight: 500;
+  text-decoration: underline;
 }
 
 .signup-link {
-  font-family: 'Inter', sans-serif;
   text-align: center;
-  font-size: 0.9rem;
-  color: #000000;
-  margin-top: 12px;
+  font-size: 0.95rem;
+  color: #64748b;
 }
 
 .btn-login-submit {
-  font-family: 'Inter', sans-serif;
+  font-family: inherit;
   width: 100%;
-  height: 44px;
-  background-color: #360566;
+  height: 50px;
+  margin-top: 4px;
+  background: linear-gradient(135deg, #4a0a8a 0%, #360566 100%);
   color: #ffffff;
   border: none;
-  border-radius: 20px;
-  font-size: 1.1rem;
-  font-weight: 500;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
   cursor: pointer;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
-  margin-top: 4px;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  box-shadow: 0 8px 20px rgba(54, 5, 102, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 
 .btn-login-submit:hover {
-  background-color: #4f0a91;
+  filter: brightness(1.12);
   transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(54, 5, 102, 0.34);
 }
 
 .btn-login-submit:active {
   transform: translateY(0);
+  box-shadow: 0 4px 10px rgba(54, 5, 102, 0.25);
 }
+
+.btn-login-submit:focus-visible,
+.btn-guest:focus-visible {
+  outline: 3px solid rgba(91, 33, 182, 0.35);
+  outline-offset: 2px;
+}
+
+.btn-login-submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
+}
+
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.login-or::before,
+.login-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e2e8f0;
+}
+
+.btn-guest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-guest:hover {
+  border-color: #5b21b6;
+  background-color: #f5f0ff;
+  color: #360566;
+}
+
 /* ==========================================
-   CELULAR: o painel roxo vira um cabeçalho e o formulário vem logo abaixo
+   TELAS MENORES
+   ========================================== */
+/* Telas baixas: a partitura decorativa encostaria nos botões do texto */
+@media (max-height: 720px) and (min-width: 701px) {
+  .login-score {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .login-left {
+    padding: 60px 36px;
+  }
+
+  .login-brand {
+    left: 36px;
+  }
+
+
+
+  .login-heading {
+    font-size: 3rem;
+  }
+}
+
+/* ==========================================
+   CELULAR: o painel roxo vira um cabeçalho e o formulário vem logo abaixo, como uma folha
    ========================================== */
 @media (max-width: 700px) {
   .login-body {
@@ -229,14 +449,25 @@
 
   .login-left {
     flex: 0 0 auto;
-    padding: calc(28px + env(safe-area-inset-top)) 24px 28px 24px;
+    padding: calc(24px + env(safe-area-inset-top)) 24px 44px 24px;
     align-items: flex-start;
+    justify-content: flex-start;
+    gap: 20px;
+  }
+
+  .login-brand {
+    position: static;
+    font-size: 1.1rem;
+  }
+
+  .login-brand-logo {
+    height: 28px;
   }
 
   /* "Bem-vindo Groover!" numa linha só: sem a quebra, e a fonte acompanha a largura da tela */
   .login-heading {
     font-size: clamp(1.2rem, 6.6vw, 1.9rem);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     white-space: nowrap;
   }
 
@@ -249,17 +480,35 @@
   }
 
   .login-subtitle {
-    font-size: 1rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
   }
 
-  /* o rodapé do painel deixa de ser "absolute" (ficaria em cima do texto) */
+  .login-score,
   .login-footer {
     display: none;
   }
 
   .login-right {
     flex: 1;
-    align-items: flex-start;
+    overflow: visible;
+    position: relative;
+    margin-top: -24px; /* a folha branca sobe sobre o painel roxo */
     padding: 28px 20px calc(28px + env(safe-area-inset-bottom)) 20px;
+    border-radius: 24px 24px 0 0;
+    background: #ffffff;
+    box-shadow: 0 -8px 24px rgba(31, 10, 58, 0.12);
+  }
+
+  .login-form-container {
+    margin: 0 auto;
+  }
+
+  .login-form-title {
+    font-size: 1.6rem;
+  }
+
+  .login-form-sub {
+    margin-bottom: 20px;
   }
 }
