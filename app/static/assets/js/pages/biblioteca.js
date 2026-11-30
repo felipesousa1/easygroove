@@ -10,6 +10,20 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Botão "Criar": fixo na tela, mas 24px para dentro da borda direita da box dos arranjos (a box muda de largura
+    // com a janela; a distância é medida a partir da borda da área visível, sem a barra de rolagem)
+    const fab = document.querySelector(".lib-fab");
+    const fabBox = document.querySelector(".lib-workspace");
+    if (fab && fabBox) {
+        const alignFab = () => {
+            const right = document.documentElement.clientWidth - fabBox.getBoundingClientRect().right;
+            fab.style.setProperty("--fab-right", `${Math.max(16, right) + 24}px`);
+        };
+        alignFab();
+        window.addEventListener("resize", alignFab);
+        new ResizeObserver(alignFab).observe(fabBox);
+    }
+
     let navTimer = null;
     let activeArrangementForModal = null;
     const modalCols = document.getElementById("manage-cols-modal");

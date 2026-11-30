@@ -1508,10 +1508,11 @@
   transform: rotate(180deg);
 }
 
-/* Botão "Criar": fixo no canto da tela, sempre visível ao rolar */
+/* Botão "Criar": fixo na tela (posição absoluta, sem fazer parte da box dos arranjos), sempre visível ao rolar.
+   --fab-right é calculada em pages/biblioteca.js para ficar 24px para dentro da borda direita da box dos arranjos */
 .lib-fab {
   position: fixed;
-  right: 32px;
+  right: var(--fab-right, 32px);
   bottom: 28px;
   z-index: 500;
   display: inline-flex;
