@@ -141,11 +141,13 @@
 .help-tabs-nav {
     display: flex;
     gap: 8px;
+    overflow-x: auto; /* 4 abas: no celular rolam em vez de quebrar */
     border-bottom: 1px solid #e2e8f0;
     margin-bottom: 16px;
 }
 
 .help-tab-btn {
+    white-space: nowrap;
     background: transparent;
     border: none;
     padding: 8px 12px;
@@ -215,6 +217,95 @@
     font-weight: 700;
     color: #1e293b;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+/* ==========================================
+   ABA MAPA DE TOQUES
+   ========================================== */
+
+.strokes-map-intro {
+    color: #64748b;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0 0 12px;
+}
+
+.strokes-map-intro kbd,
+.strokes-map-row kbd {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.strokes-map {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.strokes-map-inst {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: #ffffff;
+}
+
+.strokes-map-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.strokes-map-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.strokes-map-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 0.8rem;
+    color: #334155;
+    border-top: 1px dashed #e2e8f0;
+}
+
+.strokes-map-symbol {
+    flex: 0 0 26px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1;
+    color: #111827;
+}
+
+.strokes-map-name {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 560px) {
+    .strokes-map {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ==========================================

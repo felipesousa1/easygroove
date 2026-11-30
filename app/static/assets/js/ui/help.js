@@ -1,4 +1,5 @@
 import { showToast } from './toast.js';
+import { INSTRUMENT_PRESETS, STROKE_DEFINITIONS } from '../core/constants.js';
 
 const TOUR_SLIDES = [
     // SLIDE 1: CABEÇALHO PRINCIPAL
@@ -102,12 +103,39 @@ function getSlides() {
     return TOUR_SLIDES.flatMap(slide => slide.targets.map(target => ({ ...slide, targets: [target] })));
 }
 
+// Mapa de toques: para cada instrumento, o símbolo, o nome e a tecla de cada toque (a mesma ordem da barra de ferramentas)
+function buildStrokesMap() {
+    const box = document.getElementById("strokes-map");
+    if (!box) return;
+
+    box.innerHTML = Object.values(INSTRUMENT_PRESETS).map(inst => {
+        const rows = inst.availableStrokes
+            .filter(key => STROKE_DEFINITIONS[key])
+            .map((key, i) => {
+                const def = STROKE_DEFINITIONS[key];
+                const shortcut = i < 9 ? `<kbd>${i + 1}</kbd>` : "";
+                return `<li class="strokes-map-row">
+                    <span class="strokes-map-symbol">${def.iconHTML || def.renderHTML || ""}</span>
+                    <span class="strokes-map-name">${def.label}</span>
+                    ${shortcut}
+                </li>`;
+            }).join("");
+
+        return `<section class="strokes-map-inst">
+            <h4 class="strokes-map-title"><img src="${inst.iconSvg}" alt="" class="ui-icon-inst-sm"> ${inst.name}</h4>
+            <ul class="strokes-map-list">${rows}</ul>
+        </section>`;
+    }).join("");
+}
+
 export function setupHelpEvents() {
     const helpModal = document.getElementById("help-modal");
     const btnHelpFloating = document.querySelector(".floating-help-btn");
     const btnCloseModal = document.getElementById("btn-close-help-modal");
 
     if (!helpModal) return;
+
+    buildStrokesMap();
 
     btnHelpFloating?.addEventListener("click", () => helpModal.classList.add("active"));
     btnCloseModal?.addEventListener("click", () => helpModal.classList.remove("active"));

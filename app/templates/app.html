@@ -518,6 +518,7 @@
             <!-- Abas do Modal -->
             <div class="help-tabs-nav">
                 <button type="button" class="help-tab-btn active" data-tab="tutorial">Tutorial Guiado</button>
+                <button type="button" class="help-tab-btn" data-tab="strokes">Mapa de Toques</button>
                 <button type="button" class="help-tab-btn" data-tab="shortcuts">Atalhos do Teclado</button>
                 <button type="button" class="help-tab-btn" data-tab="contact">Fale Conosco</button>
             </div>
@@ -540,7 +541,16 @@
                     </p>
                 </div>
 
-                <!-- ABA 2: ATALHOS -->
+                <!-- ABA 2: MAPA DE TOQUES (montado por js/ui/help.js a partir dos instrumentos e toques do editor) -->
+                <div id="help-tab-strokes" class="help-tab-panel">
+                    <p class="strokes-map-intro">
+                        Símbolo de cada toque na partitura. Escolha o toque na barra de ferramentas ou pela tecla
+                        indicada (1 a 9, na ordem da barra); <kbd>0</kbd> apaga a nota.
+                    </p>
+                    <div id="strokes-map" class="strokes-map"></div>
+                </div>
+
+                <!-- ABA 3: ATALHOS -->
                 <div id="help-tab-shortcuts" class="help-tab-panel">
                     <div class="shortcuts-grid">
                         <!-- Execução e Transporte -->
