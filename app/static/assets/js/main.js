@@ -64,8 +64,14 @@ document.addEventListener("DOMContentLoaded", () => {
         setupExportEvents();
         setupHelpEvents();
 
+        // Baixa os .wav já na abertura (o áudio só destrava no primeiro clique, mas o download não precisa esperar)
+        window.audioEngine?.preloadSamples();
+
         if (window.location.search.includes("id=")) {
-            loadArrangementFromURL().finally(() => pageReady.then(revealPage));
+            loadArrangementFromURL().finally(() => {
+                window.audioEngine?.preloadSamples(); // instrumentos do arranjo carregado
+                pageReady.then(revealPage);
+            });
         } else {
             // Abre o modal para configurar o novo arranjo
             setupNewArrangementModal();

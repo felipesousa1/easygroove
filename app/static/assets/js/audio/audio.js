@@ -492,14 +492,27 @@ export const audioEngine = {
 
     // Carrega (e espera) os .wav de todos os instrumentos do arranjo. Sem isso, exportar sem ter tocado antes (ou logo
     // depois de abrir) usava os sintetizadores de reserva, porque as amostras ainda não tinham chegado.
-    async ensureSamplesLoaded(instruments) {
+    // Começa a baixar os .wav dos instrumentos (sem esperar). Roda ao abrir a página, antes de qualquer clique, para o
+    // primeiro toque ouvido já ser a gravação e não o sintetizador de reserva.
+    preloadSamples(instruments = scoreState.instruments) {
         instruments.forEach(inst => {
             const baseType = inst.id.split("_")[0];
             loadInstrumentSamples(baseType);
             const marcacao = SURDO_MARCACAO[baseType];
             if (marcacao?.amostras) loadSurdoSamples(marcacao.amostras);
         });
+    },
+
+    async ensureSamplesLoaded(instruments) {
+        this.preloadSamples(instruments);
         await Tone.loaded();
+    },
+
+    // Espera as amostras (no máximo `timeout` ms, para nunca travar o som numa rede ruim; passado o prazo toca o de reserva)
+    async waitForSamples(instruments, timeout = 3000) {
+        try {
+            await Promise.race([this.ensureSamplesLoaded(instruments), new Promise(resolve => setTimeout(resolve, timeout))]);
+        } catch (e) { /* amostra que falhou ao baixar: segue com o sintetizador de reserva */ }
     },
 
     // Monta, dentro do Tone.Offline, a mesma mixagem do app ao vivo: um canal por instrumento (volume do instrumento) ->
@@ -984,6 +997,7 @@ export const audioEngine = {
 
         const inst = scoreState.instruments.find(i => i.id === instId);
         if (!inst) return;
+        await this.waitForSamples([inst]);
 
         // Instrumento mudo: o preview soa no volume padrão (50), o mesmo de um instrumento recém-criado
         const effectiveInst = inst.volume > 0 ? inst : { ...inst, volume: 50 };
@@ -1302,6 +1316,7 @@ export const audioEngine = {
         if (!this.isInitialized) this.init();
         if (!this.isPaused) this.runId++; // retomar após pausa continua a mesma execução
         await Tone.start();
+        await this.waitForSamples(scoreState.instruments);
 
         this.updateTransportSettings();
         this.updateMasterGain();
