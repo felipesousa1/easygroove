@@ -1,0 +1,154 @@
+/* ==========================================
+   CELULAR / TABLET (ponteiro principal = toque)
+   Só vale em aparelhos de toque; o desktop não muda. Carregado depois de study.css (o celular está sempre em modo estudo).
+   ========================================== */
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --sidebar-width: 92px;
+  }
+
+  /* Sem o botão de ajuda flutuante (a ajuda fica no menu) e sem salvar */
+  .floating-help-btn,
+  #btn-save-project {
+    display: none !important;
+  }
+
+  /* Menu: sem "Som dos Toques" (não há toque a ouvir ao escrever) e sem "Salvar Arranjo" (o celular só estuda) */
+  #menu-opt-feedback,
+  #menu-opt-save {
+    display: none !important;
+  }
+
+  /* Dois dedos sobre a partitura fazem zoom (js/ui/zoom.js); um dedo continua rolando */
+  .score-viewport {
+    touch-action: pan-x pan-y;
+  }
+
+  /* Sem teclado: nada de atalhos na interface */
+  .menu-shortcut,
+  .help-tab-btn[data-tab="shortcuts"],
+  #help-tab-shortcuts,
+  .kbd-only,
+  .strokes-map-row kbd {
+    display: none !important;
+  }
+
+  /* ---------- Grade e cards menores (a largura do tempo menor está em BEAT_WIDTH, core/constants.js) ---------- */
+  .score-grid,
+  .sidebar-list {
+    gap: 8px;
+  }
+
+  .score-row {
+    height: 76px;
+  }
+
+  .measure-container {
+    padding: 6px 0;
+  }
+
+  .workspace-body {
+    padding-bottom: 60px;
+  }
+
+  /* espaço acima dos compassos para o contador do ritornelo (2x) não ser cortado */
+  .sticky-top-track {
+    padding-top: 46px !important;
+  }
+
+  /* ---------- Card do instrumento: ícone, nome e a barra de volume sempre à mostra ---------- */
+  .instrument-card {
+    height: 76px;
+    padding: 4px 6px 5px;
+    gap: 1px;
+  }
+
+  /* um toque no card oculta/exibe o instrumento: sem os botões de ocultar, solo e volume */
+  .inst-side {
+    display: none !important;
+  }
+
+  .inst-icon-img {
+    width: 26px;
+    height: 26px;
+    margin: 0;
+  }
+
+  .inst-name {
+    font-size: 0.68rem;
+    max-width: 78px;
+  }
+
+  .inst-vol-panel {
+    position: static;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 18px;
+    padding: 0;
+    gap: 3px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* Barra fina: trilho de 4 px com a parte preenchida (--vol, atualizada em instrument.js) e bolinha de 14 px;
+     a altura do input (18 px) é só a área de toque */
+  .vol-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 18px;
+    margin: 0;
+    background: transparent;
+  }
+
+  .vol-slider::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-purple-primary) var(--vol, 50%), #cbd5e1 var(--vol, 50%));
+  }
+
+  .vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-purple-primary);
+  }
+
+  .vol-slider::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-purple-primary) var(--vol, 50%), #cbd5e1 var(--vol, 50%));
+  }
+
+  .vol-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-purple-primary);
+  }
+
+  /* o número fica logo ao lado da barra (largura do próprio texto) */
+  .vol-display-box {
+    width: auto;
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    pointer-events: none; /* só mostra o valor; a barra é que ajusta */
+  }
+
+  .vol-text {
+    font-size: 0.62rem;
+  }
+
+  /* ---------- Manulação: sem os círculos cinza ("sombras") atrás do D/E ---------- */
+  .sticking-cell::before {
+    display: none;
+  }
+}

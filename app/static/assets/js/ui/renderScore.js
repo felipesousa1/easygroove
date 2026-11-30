@@ -1,6 +1,6 @@
 import { icon } from './icon.js';
 import { scoreState, createEmptyMeasure, createEmptyMeasureForSig, getClipboard, isInstrumentHidden, openVolumePanels } from '../core/state.js';
-import { TIME_SIGNATURES, getVolumeIcon, supportsSticking } from '../core/constants.js';
+import { TIME_SIGNATURES, BEAT_WIDTH, getVolumeIcon, supportsSticking } from '../core/constants.js';
 import { createBeamsSVG, getStrokeVisual } from './beams.js';
 import { updateToolbarPalettes } from './toolbar.js';
 import { renderRepeats } from './repeat.js';
@@ -34,7 +34,7 @@ function renderMeasuresTrack(trackContainer) {
 
         const currentSig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
         const config = TIME_SIGNATURES[currentSig] || TIME_SIGNATURES["4/4"];
-        const measureWidth = config.beats * 112;
+        const measureWidth = config.beats * BEAT_WIDTH;
 
         header.style.width = `${measureWidth}px`;
 
@@ -90,7 +90,7 @@ function renderMeasuresTrack(trackContainer) {
     let lanePx = 0;
     for (let m = 0; m < scoreState.measuresCount; m++) {
         const cfg = TIME_SIGNATURES[scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4"] || TIME_SIGNATURES["4/4"];
-        lanePx += cfg.beats * 112;
+        lanePx += cfg.beats * BEAT_WIDTH;
     }
     playheadLane.style.width = `${lanePx}px`;
     playheadLane.innerHTML = `<div id="playhead-head" class="playhead-head"><span class="playhead-grip"></span></div>`;
@@ -115,7 +115,7 @@ function renderSidebar(sidebarList) {
         card.className = `instrument-card ${inst.id === scoreState.activeTool.instrumentId ? 'active' : ''} ${isInstrumentHidden(inst) ? 'hidden-track' : ''}`;
         card.dataset.instrumentId = inst.id;
         card.dataset.instIndex = index;
-        card.draggable = true;
+        card.draggable = !isStudyMode(); // no estudo (e no celular) o card não é arrastável
 
         const isSolo = Boolean(inst.solo);
         const volOpen = openVolumePanels.has(inst.id);
@@ -139,7 +139,7 @@ function renderSidebar(sidebarList) {
         <input type="text" class="inst-name-input" value="${inst.name}" style="display:none;" maxlength="20">
 
         <div class="inst-vol-panel">
-            <input type="range" class="vol-slider" min="0" max="100" value="${inst.volume}" data-inst-id="${inst.id}">
+            <input type="range" class="vol-slider" min="0" max="100" value="${inst.volume}" data-inst-id="${inst.id}" style="--vol:${inst.volume}%">
             <div class="vol-display-box" data-inst-id="${inst.id}" title="Clique para editar valor">
                 <span class="vol-text">${inst.volume}%</span>
                 <input type="number" class="vol-direct-input" min="0" max="100" value="${inst.volume}" style="display: none;">
@@ -151,8 +151,8 @@ function renderSidebar(sidebarList) {
         const volSlider = card.querySelector(".vol-slider");
         if (volSlider) {
             volSlider.addEventListener("mousedown", () => { card.draggable = false; });
-            volSlider.addEventListener("mouseup", () => { card.draggable = true; });
-            volSlider.addEventListener("mouseleave", () => { card.draggable = true; });
+            volSlider.addEventListener("mouseup", () => { card.draggable = !isStudyMode(); });
+            volSlider.addEventListener("mouseleave", () => { card.draggable = !isStudyMode(); });
         }
 
         if (addInstWrapper) {
@@ -198,7 +198,7 @@ function renderGrid(scoreGrid) {
 
             const currentSig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
             const config = TIME_SIGNATURES[currentSig] || TIME_SIGNATURES["4/4"];
-            const measureWidth = config.beats * 112;
+            const measureWidth = config.beats * BEAT_WIDTH;
             measureContainer.style.width = `${measureWidth}px`;
 
             const measurePattern = inst.pattern[m] || [];

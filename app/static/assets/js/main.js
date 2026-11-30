@@ -17,6 +17,8 @@ import { isDirty } from './core/state.js';
 import { setupExportEvents } from './services/export.js';
 import { setupHelpEvents, handleHelpQueryParams } from './ui/help.js';
 import { setupStudyModeEvents } from './ui/studyMode.js';
+import { BEAT_WIDTH } from './core/constants.js';
+import { setupZoomEvents } from './ui/zoom.js';
 
 window.addEventListener("resize", renderRepeats);
 
@@ -46,6 +48,8 @@ window.addEventListener("beforeunload", (event) => {
 
 document.addEventListener("DOMContentLoaded", () => {
     try {
+        document.documentElement.style.setProperty("--beat-width", `${BEAT_WIDTH}px`);
+        setupZoomEvents(); // pinça no celular
         setupStudyModeEvents(); // antes do primeiro desenho: aparelho de toque já nasce em modo estudo
         renderScore();
         setupToolbarEvents();
@@ -82,15 +86,6 @@ document.addEventListener("DOMContentLoaded", () => {
         setupKeyboardShortcuts();
         handleHelpQueryParams();
 
-        // Dica "gire o celular" (celular em pé): dispensável durante a sessão
-        const rotateHint = document.getElementById("rotate-hint");
-        try {
-            if (sessionStorage.getItem("easygroove_rotate_hint") === "1") rotateHint?.classList.add("is-dismissed");
-        } catch (e) { /* storage indisponível */ }
-        document.getElementById("btn-dismiss-rotate-hint")?.addEventListener("click", () => {
-            rotateHint?.classList.add("is-dismissed");
-            try { sessionStorage.setItem("easygroove_rotate_hint", "1"); } catch (e) { /* storage indisponível */ }
-        });
         if (!window.location.search.includes("id=")) pageReady.then(revealPage);
     } catch (err) {
         console.error("Erro na inicialização:", err);

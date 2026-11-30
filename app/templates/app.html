@@ -292,12 +292,6 @@
         </div>
     </header>
 
-    <!-- Dica para celular em retrato: o editor rende mais deitado (só aparece em telas estreitas em pé) -->
-    <div class="rotate-hint" id="rotate-hint">
-        <span>Para ver mais da partitura, gire o celular (modo paisagem).</span>
-        <button type="button" id="btn-dismiss-rotate-hint" aria-label="Dispensar">&times;</button>
-    </div>
-
     <!-- 2. Workspace Principal -->
     <main class="workspace-container">
         <div class="score-viewport">
@@ -558,17 +552,17 @@
                         play, loop, metrônomo e BPM, e ajusta volume, solo e ocultar de cada instrumento.
                     </p>
                     <p style="color: #64748b; font-size: 0.8rem; margin-top: 10px; line-height: 1.5;">
-                        <strong>No celular:</strong> o app funciona só no modo estudo, de preferência com o aparelho
-                        deitado (paisagem). Para escrever ou editar um arranjo, use o computador. No iPhone, desative o
-                        modo silencioso (botão lateral) para ouvir o áudio.
+                        <strong>No celular:</strong> o app funciona só no modo estudo. Toque num instrumento para
+                        ocultá-lo e arraste a barra de volume dele para ajustar. Para escrever ou editar um arranjo, use
+                        o computador. No iPhone, desative o modo silencioso (botão lateral) para ouvir o áudio.
                     </p>
                 </div>
 
                 <!-- ABA 2: MAPA DE TOQUES (montado por js/ui/help.js a partir dos instrumentos e toques do editor) -->
                 <div id="help-tab-strokes" class="help-tab-panel">
                     <p class="strokes-map-intro">
-                        Símbolo de cada toque na partitura. Escolha o toque na barra de ferramentas ou pela tecla
-                        indicada (1 a 9, na ordem da barra); <kbd>0</kbd> apaga a nota.
+                        Símbolo de cada toque na partitura.<span class="kbd-only"> Escolha o toque na barra de
+                        ferramentas ou pela tecla indicada (1 a 9, na ordem da barra); <kbd>0</kbd> apaga a nota.</span>
                     </p>
                     <div id="strokes-map" class="strokes-map"></div>
                 </div>

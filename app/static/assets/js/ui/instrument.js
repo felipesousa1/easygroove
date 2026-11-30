@@ -1,7 +1,7 @@
 import { scoreState, createEmptyMeasure, openVolumePanels } from '../core/state.js';
 import { INSTRUMENT_PRESETS, getVolumeIcon } from '../core/constants.js';
 import { historyManager } from '../core/history.js';
-import { isStudyMode } from '../core/mode.js';
+import { isStudyMode, isTouchOnly } from '../core/mode.js';
 import { updateToolbarPalettes } from './toolbar.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
@@ -157,6 +157,16 @@ export function setupInstrumentControlEvents() {
                     }
                 };
                 volInput.onblur = commitVolume;
+                return;
+            }
+
+            // Celular: os botões de ocultar/solo não existem; um toque simples no card oculta ou exibe o instrumento
+            // (os controles de volume ficam de fora, para o arrasto do slider não ocultar o card)
+            if (isTouchOnly()) {
+                const touchedCard = e.target.closest(".instrument-card");
+                if (touchedCard && !e.target.closest(".inst-vol-panel")) {
+                    runInstrumentAction("toggle-hide-inst", touchedCard.dataset.instrumentId);
+                }
                 return;
             }
 
@@ -355,7 +365,7 @@ export function updateInstrumentVolume(instId, volume) {
         const volText = card.querySelector(".vol-text");
         const numInput = card.querySelector(".volume-number-input");
 
-        if (slider) slider.value = volume;
+        if (slider) { slider.value = volume; slider.style.setProperty("--vol", `${volume}%`); } // --vol: parte preenchida da barra (celular)
         if (volText) volText.textContent = `${volume}%`;
         if (numInput) numInput.value = volume;
         if (muteImg) muteImg.src = getVolumeIcon(volume);

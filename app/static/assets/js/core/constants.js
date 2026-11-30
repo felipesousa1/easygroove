@@ -1,3 +1,4 @@
+import { isTouchOnly } from './mode.js';
 export const STROKE_DEFINITIONS = {
     "empty": {
         label: "Pausa / Apagar Nota",
@@ -261,3 +262,6 @@ export function sanitizeStrokes(strokesArray) {
     if (!Array.isArray(strokesArray)) return [];
     return strokesArray.map(key => LEGACY_STROKE_MAP[key] || key);
 }
+
+// Largura de um tempo na grade (px). Menor no celular, para caber mais da partitura na tela.
+export const BEAT_WIDTH = isTouchOnly() ? 88 : 112;

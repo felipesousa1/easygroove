@@ -1,5 +1,6 @@
 import { scoreState } from '../core/state.js';
 import { xToPosition, measureX } from '../ui/loop.js';
+import { getZoomRatio } from '../ui/zoom.js';
 
 // Move o playhead manualmente: clique na régua acima dos compassos ou arraste da cabeça
 export function setupPlayheadDragEvents() {
@@ -12,7 +13,7 @@ export function setupPlayheadDragEvents() {
 
     function getTargetTicks(clientX) {
         const rect = measuresTrack.getBoundingClientRect();
-        const pos = xToPosition(clientX - rect.left, true);
+        const pos = xToPosition((clientX - rect.left) / getZoomRatio(), true); // px da tela -> px de layout
 
         // Fim do arranjo: usa o último tick permitido
         const tick = pos.measure >= scoreState.measuresCount

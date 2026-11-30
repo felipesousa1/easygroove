@@ -1,5 +1,6 @@
 import { scoreState } from '../core/state.js';
-import { TIME_SIGNATURES } from '../core/constants.js';
+import { TIME_SIGNATURES, BEAT_WIDTH } from '../core/constants.js';
+import { getZoomRatio } from '../ui/zoom.js';
 
 let playheadAnimFrameId = null;
 
@@ -59,10 +60,10 @@ export function updatePlayheadPosition() {
     for (let m = 0; m < actualMeasureIndex; m++) {
         const sig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
         const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-        accumulatedX += cfg.beats * 112;
+        accumulatedX += cfg.beats * BEAT_WIDTH;
     }
 
-    const beatWidth = 112;
+    const beatWidth = BEAT_WIDTH;
     const beatX = (targetBeatInMeasure * beatWidth) + ((ticksIntoBeat / ppq) * beatWidth);
     const totalX = accumulatedX + beatX;
 
@@ -83,14 +84,16 @@ export function updatePlayheadPosition() {
         if (viewport) {
             const viewportWidth = viewport.clientWidth;
             const currentScrollLeft = viewport.scrollLeft;
+            // totalX está em px de layout; a rolagem é em px da tela (difere com o zoom da grade no celular)
+            const visualX = totalX * getZoomRatio();
 
             // Mantém a margem de conforto (300px antes da borda direita da tela)
             const rightMarginThreshold = currentScrollLeft + viewportWidth - 300;
 
-            if (totalX > rightMarginThreshold) {
-                viewport.scrollLeft = totalX - 150; // Centraliza ligeiramente à frente
-            } else if (totalX < currentScrollLeft) {
-                viewport.scrollLeft = Math.max(0, totalX - 50); // Se voltar pelo loop
+            if (visualX > rightMarginThreshold) {
+                viewport.scrollLeft = visualX - 150; // Centraliza ligeiramente à frente
+            } else if (visualX < currentScrollLeft) {
+                viewport.scrollLeft = Math.max(0, visualX - 50); // Se voltar pelo loop
             }
         }
     }
@@ -122,7 +125,7 @@ export function stopPlayheadAnimation() {
     // Com auto-scroll, volta a viewport para o início da partitura (ou do loop)
     if (scoreState.autoScrollEnabled && totalX !== undefined) {
         const viewport = document.querySelector(".score-viewport");
-        if (viewport) viewport.scrollLeft = Math.max(0, totalX - 50);
+        if (viewport) viewport.scrollLeft = Math.max(0, totalX * getZoomRatio() - 50);
     }
 }
 

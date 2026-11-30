@@ -1,8 +1,7 @@
 import { scoreState } from '../core/state.js';
-import { TIME_SIGNATURES } from '../core/constants.js';
+import { TIME_SIGNATURES, BEAT_WIDTH } from '../core/constants.js';
 import { showToast } from './toast.js';
-
-const BEAT_WIDTH = 112;
+import { getZoomRatio } from './zoom.js';
 
 function getMeasureConfig(m) {
     const sig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
@@ -292,7 +291,7 @@ export function setupLoopEvents() {
             // Mantém a duração (em px) e encaixa o novo início
             const length = initialEndX - initialStartX;
             const totalWidth = measureX(scoreState.measuresCount);
-            const targetX = Math.max(0, Math.min(initialStartX + (e.clientX - dragStartX), totalWidth - length));
+            const targetX = Math.max(0, Math.min(initialStartX + (e.clientX - dragStartX) / getZoomRatio(), totalWidth - length));
 
             const newStart = xToPosition(targetX, free);
             const newEnd = xToPosition(positionToX(newStart.measure, newStart.unit) + length, free);
@@ -308,7 +307,7 @@ export function setupLoopEvents() {
         }
 
         // Alças das bordas
-        const target = xToPosition(e.clientX - rect.left, free);
+        const target = xToPosition((e.clientX - rect.left) / getZoomRatio(), free);
 
         if (draggingMode === "left") {
             if (comparablePosition(target.measure, target.unit) < comparablePosition(loop.endMeasure, loop.endUnit)) {

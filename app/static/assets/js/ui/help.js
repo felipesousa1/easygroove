@@ -1,4 +1,5 @@
 import { INSTRUMENT_PRESETS, STROKE_DEFINITIONS } from '../core/constants.js';
+import { isTouchOnly } from '../core/mode.js';
 import { showToast } from './toast.js';
 
 const TOUR_SLIDES = [
@@ -95,6 +96,12 @@ const TOUR_SLIDES = [
         ]
     }
 ];
+
+// No celular não há teclado: dicas que falam de atalhos ou teclas não aparecem
+function showTip(tip) {
+    if (!tip) return false;
+    return !(isTouchOnly() && /atalho|tecla|ctrl|shift|\bdel\b/i.test(tip));
+}
 
 const TOUR_MARGIN = 16; // distância mínima das bordas da tela
 const TOUR_GAP = 18; // distância mínima entre o destaque e o balão
@@ -328,7 +335,7 @@ function renderSlide() {
         card.innerHTML = `
             <span class="tour-tooltip-title">${target.title}</span>
             <div class="tour-tooltip-text">${target.text}</div>
-            ${target.tip ? `<div class="tour-tooltip-tip"><strong>💡 Dica:</strong> ${target.tip}</div>` : ''}
+            ${showTip(target.tip) ? `<div class="tour-tooltip-tip"><strong>💡 Dica:</strong> ${target.tip}</div>` : ''}
         `;
         card.style.visibility = "hidden";
         tooltipsContainer.appendChild(card);

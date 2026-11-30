@@ -111,7 +111,7 @@
 }
 
 .beat-group {
-  width: 112px;
+  width: var(--beat-width, 112px); /* definida em main.js a partir de BEAT_WIDTH (menor no celular) */
   display: flex;
   flex-direction: column;
   align-items: center;
