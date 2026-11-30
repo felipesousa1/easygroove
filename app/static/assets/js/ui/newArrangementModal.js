@@ -1,6 +1,7 @@
 import { INSTRUMENT_PRESETS } from '../core/constants.js';
 import { scoreState, setCurrentArrangementId, setIsDirty } from '../core/state.js';
 import { historyManager } from '../core/history.js';
+import { isStudyMode, isTouchOnly } from '../core/mode.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 
@@ -26,7 +27,7 @@ export function openNewArrangementModal() {
     const instrumentsListContainer = document.getElementById("modal-instruments-list");
     const errorMsg = document.getElementById("modal-inst-error");
 
-    if (!modalOverlay || !instrumentsListContainer) return;
+    if (!modalOverlay || !instrumentsListContainer || isStudyMode()) return;
 
     if (errorMsg) errorMsg.style.display = "none";
 
@@ -153,7 +154,8 @@ export function setupNewArrangementModal() {
     // Se for uma página limpa (sem ID na URL), abre o modal no carregamento inicial
     // (exceto quando o link pede o tour ou a ajuda, ex.: rodapé da biblioteca)
     const opensHelp = /[?&](tour|help)=/.test(window.location.search);
-    if (!hasArrangementId && !opensHelp) {
+    // (aparelho de toque só tem o modo estudo: lá não se cria arranjo, só se abre um da biblioteca)
+    if (!hasArrangementId && !opensHelp && !isTouchOnly()) {
         openNewArrangementModal();
     }
 }

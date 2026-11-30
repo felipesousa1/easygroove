@@ -26,6 +26,12 @@ const TOUR_SLIDES = [
                 tip: "Atalhos: P (play), S (stop), L (loop) e Shift + L (zerar loop)."
             },
             {
+                selector: "#btn-mode-toggle",
+                title: "Edição e Estudo",
+                text: "No modo edição você escreve a partitura. No modo estudo ela fica travada: você só toca, usa loop, metrônomo e BPM, e ajusta volume, solo e ocultar de cada instrumento.",
+                tip: "Atalho: Shift + D."
+            },
+            {
                 selector: "#btn-save-project, #btn-export-popover",
                 title: "Salvar e Exportar",
                 text: "Salve o arranjo na sua conta ou exporte em áudio (.wav) ou arquivo (.json).",
@@ -98,9 +104,18 @@ let currentSlideIndex = 0;
 
 // Em telas pequenas não cabem vários balões ao mesmo tempo: cada destaque vira o seu próprio passo
 function getSlides() {
+    // No modo estudo (e no celular) partes da interface somem, como a barra de ferramentas: o tour pula o que não aparece
+    const isVisible = (target) => Array.from(document.querySelectorAll(target.selector)).some(el => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+    });
+    const available = TOUR_SLIDES
+        .map(slide => ({ ...slide, targets: slide.targets.filter(isVisible) }))
+        .filter(slide => slide.targets.length > 0);
+
     const compact = window.innerWidth < 700 || window.innerHeight < 500;
-    if (!compact) return TOUR_SLIDES;
-    return TOUR_SLIDES.flatMap(slide => slide.targets.map(target => ({ ...slide, targets: [target] })));
+    if (!compact) return available;
+    return available.flatMap(slide => slide.targets.map(target => ({ ...slide, targets: [target] })));
 }
 
 // Mapa de toques: para cada instrumento, o símbolo, o nome e a tecla de cada toque (a mesma ordem da barra de ferramentas)

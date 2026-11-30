@@ -1,4 +1,5 @@
 import { scoreState } from '../core/state.js';
+import { isStudyMode } from '../core/mode.js';
 import { historyManager } from '../core/history.js';
 import { renderScore } from './renderScore.js';
 
@@ -70,7 +71,7 @@ export function setupRepeatControlEvents() {
         const btnMinus = e.target.closest(".btn-repeat-minus");
         const btnPlus = e.target.closest(".btn-repeat-plus");
 
-        if (!btnMinus && !btnPlus) return;
+        if ((!btnMinus && !btnPlus) || isStudyMode()) return;
 
         e.stopPropagation();
         e.preventDefault();
@@ -102,7 +103,7 @@ export function setupRepeatControlEvents() {
 
     measuresTrack.addEventListener("pointerdown", (e) => {
         const handle = e.target.closest(".repeat-handle");
-        if (!handle) return;
+        if (!handle || isStudyMode()) return;
 
         e.stopPropagation();
         e.preventDefault();
@@ -172,7 +173,7 @@ export function setupMeasureLoopEvents() {
 
     measuresTrack.addEventListener("click", (e) => {
         const loopBtn = e.target.closest(".measure-loop-btn");
-        if (!loopBtn) return;
+        if (!loopBtn || isStudyMode()) return;
 
         e.stopPropagation();
         const mIndex = parseInt(loopBtn.dataset.measureIndex, 10);

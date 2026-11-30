@@ -1,4 +1,5 @@
 import { scoreState } from '../core/state.js';
+import { isStudyMode } from '../core/mode.js';
 import { renderScore, renderSelectionToolbar } from '../ui/renderScore.js';
 
 export function setupSelectionEvents() {
@@ -115,7 +116,7 @@ export function setupSelectionEvents() {
     });
 
     document.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || isStudyMode()) return; // selecionar compassos é edição
 
         if (
             e.target.closest("#selection-quick-toolbar") ||

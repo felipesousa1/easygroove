@@ -3,6 +3,7 @@ import { resetLoop, cancelLoopPicking } from '../ui/loop.js';
 import { copySelectedMeasures, cutSelectedMeasures, pasteClipboardToTarget, clearSelectedMeasures } from './clipboard.js';
 import { addMeasureToEnd, renderScore } from '../ui/renderScore.js';
 import { showToast } from '../ui/toast.js';
+import { isStudyMode } from '../core/mode.js';
 
 export function setupKeyboardShortcuts() {
     window.addEventListener("keydown", (e) => {
@@ -16,6 +17,8 @@ export function setupKeyboardShortcuts() {
                 const saveBtn = document.getElementById("btn-save-project");
                 if (saveBtn?.disabled) showToast("Faça login para salvar o arranjo.", true);
                 else saveBtn?.click();
+            } else if (isStudyMode()) {
+                return; // copiar, recortar e colar são edição
             } else if (key === "c") {
                 e.preventDefault();
                 copySelectedMeasures();
@@ -36,7 +39,7 @@ export function setupKeyboardShortcuts() {
 
         // Atalho para apagar o conteúdo dos compassos selecionados
         if (e.key === "Delete" || e.key === "Backspace") {
-            if (scoreState.selectedSelection && scoreState.selectedSelection.length > 0) {
+            if (!isStudyMode() && scoreState.selectedSelection && scoreState.selectedSelection.length > 0) {
                 e.preventDefault();
                 clearSelectedMeasures();
             }
@@ -69,7 +72,11 @@ export function setupKeyboardShortcuts() {
             switch (e.key.toLowerCase()) {
                 case "n":
                     e.preventDefault();
-                    addMeasureToEnd();
+                    addMeasureToEnd(); // ignorado no modo estudo
+                    break;
+                case "d":
+                    e.preventDefault();
+                    document.getElementById("btn-mode-toggle")?.click();
                     break;
                 case "b":
                     e.preventDefault();
@@ -81,6 +88,7 @@ export function setupKeyboardShortcuts() {
                     break;
                 case "r":
                     e.preventDefault();
+                    if (isStudyMode()) break;
                     document.getElementById("title-display")?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
                     break;
                 case "a":
@@ -134,6 +142,9 @@ export function setupKeyboardShortcuts() {
             }
             return;
         }
+
+        // 0 a 9 escolhem o toque da barra de ferramentas (que não existe no modo estudo)
+        if (isStudyMode() && /^[0-9]$/.test(e.key)) return;
 
         switch (e.key.toLowerCase()) {
             case "p":

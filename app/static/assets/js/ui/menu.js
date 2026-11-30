@@ -1,5 +1,6 @@
 import { scoreState, getClipboard } from '../core/state.js';
 import { historyManager } from '../core/history.js';
+import { isStudyMode } from '../core/mode.js';
 import { TIME_SIGNATURES } from '../core/constants.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
@@ -29,7 +30,7 @@ export function setupMeasureMenuEvents() {
 
     measuresTrack.addEventListener("click", (e) => {
         const btn = e.target.closest(".measure-menu-btn");
-        if (!btn) return;
+        if (!btn || isStudyMode()) return;
 
         e.stopPropagation();
         activeMeasureIndex = parseInt(btn.dataset.measureIndex, 10);
@@ -80,7 +81,7 @@ export function setupMeasureMenuEvents() {
 
     dropdown.addEventListener("click", (e) => {
         const item = e.target.closest(".dropdown-item");
-        if (!item || activeMeasureIndex === null) return;
+        if (!item || activeMeasureIndex === null || isStudyMode()) return;
 
         const action = item.dataset.action;
         const m = activeMeasureIndex;

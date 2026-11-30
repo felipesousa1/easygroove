@@ -1,6 +1,7 @@
 import { keepInViewport } from './placement.js';
 import { STROKE_DEFINITIONS } from '../core/constants.js';
 import { scoreState } from '../core/state.js';
+import { isStudyMode } from '../core/mode.js';
 import { historyManager } from '../core/history.js';
 import { renderScore } from './renderScore.js';
 
@@ -56,7 +57,7 @@ export function setupSubdivisionEvents() {
 
     scoreGrid.addEventListener("click", (e) => {
         const beam = e.target.closest(".clickable-beam");
-        if (!beam) return;
+        if (!beam || isStudyMode()) return;
 
         e.stopPropagation();
         closeSubdivisionPopover();

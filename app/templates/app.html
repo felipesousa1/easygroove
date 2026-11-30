@@ -117,6 +117,13 @@
                         <span class="menu-shortcut">Shift+T</span>
                     </button>
 
+                    <button type="button" class="dropdown-item" id="menu-opt-mode">
+                        <span id="mode-status-icon"
+                            style="font-weight: 800; color: var(--color-purple-primary);"></span>
+                        Modo Estudo
+                        <span class="menu-shortcut">Shift+D</span>
+                    </button>
+
                     <button type="button" class="dropdown-item" id="menu-opt-feedback">
                         <span id="feedback-status-icon"
                             style="font-weight: 800; color: var(--color-purple-primary);">✓</span>
@@ -259,6 +266,13 @@
 
         <!-- Ações à Direita -->
         <div class="header-right">
+            <!-- Alterna Edição / Estudo (só no computador; no celular o app é sempre estudo) -->
+            <button type="button" id="btn-mode-toggle" class="action-btn mode-toggle" aria-pressed="false"
+                title="Modo edição. Clique para o modo estudo, com a partitura travada (Shift+D)">
+                <span class="icon" style="--icon:url('/assets/icons/ui-pencil.svg')" aria-hidden="true"></span>
+                <span class="mode-label">Edição</span>
+            </button>
+
             <!-- Container relativo para o dropdown de exportação -->
             <div style="position: relative;">
                 <button type="button" id="btn-export-popover" class="action-btn icon-only" title="Exportar Arranjo">
@@ -280,7 +294,7 @@
 
     <!-- Dica para celular em retrato: o editor rende mais deitado (só aparece em telas estreitas em pé) -->
     <div class="rotate-hint" id="rotate-hint">
-        <span>Para editar com mais espaço, gire o celular (modo paisagem).</span>
+        <span>Para ver mais da partitura, gire o celular (modo paisagem).</span>
         <button type="button" id="btn-dismiss-rotate-hint" aria-label="Dispensar">&times;</button>
     </div>
 
@@ -301,7 +315,7 @@
                 <!-- Sidebar de Instrumentos (Sticky no scroll horizontal) -->
                 <aside class="instruments-sidebar">
                     <div id="instruments-sidebar-list" class="sidebar-list">
-                        <div style="position: relative;">
+                        <div class="add-instrument-wrapper" style="position: relative;">
                             <button type="button" id="btn-open-add-instrument" class="btn-add-instrument">+
                                 Instrumento</button>
                             <div id="add-instrument-dropdown" class="add-instrument-menu"></div>
@@ -320,6 +334,12 @@
 
         </div>
     </main>
+
+    <!-- Celular sem arranjo aberto: o app só estuda, então orienta a abrir um da biblioteca -->
+    <div id="study-empty" class="study-empty">
+        <p>Abra um arranjo da sua biblioteca para estudar.</p>
+        <a href="/biblioteca" class="btn-modal-primary">Ir para a biblioteca</a>
+    </div>
 
     <!-- 3. Toolbar Flutuante Inferior -->
     <div class="floating-editor-bar">
@@ -533,9 +553,14 @@
                         Iniciar Tour Interativo pela Interface
                     </button>
                     <p style="color: #64748b; font-size: 0.8rem; margin-top: 14px; line-height: 1.5;">
-                        <strong>No celular:</strong> o editor funciona melhor com o aparelho deitado (paisagem).
-                        Toque numa nota para ligar/desligar. No iPhone, desative o modo silencioso (botão lateral)
-                        para ouvir o áudio.
+                        <strong>Modo estudo:</strong> o botão <em>Edição/Estudo</em>, ao lado de exportar, trava a
+                        partitura para você tocar e acompanhar sem alterar nada por engano. No estudo você usa
+                        play, loop, metrônomo e BPM, e ajusta volume, solo e ocultar de cada instrumento.
+                    </p>
+                    <p style="color: #64748b; font-size: 0.8rem; margin-top: 10px; line-height: 1.5;">
+                        <strong>No celular:</strong> o app funciona só no modo estudo, de preferência com o aparelho
+                        deitado (paisagem). Para escrever ou editar um arranjo, use o computador. No iPhone, desative o
+                        modo silencioso (botão lateral) para ouvir o áudio.
                     </p>
                 </div>
 
@@ -655,6 +680,10 @@
                         <div class="shortcut-item">
                             <div class="key-combo"><kbd>Shift</kbd><span>+</span><kbd>O</kbd></div>
                             <span>Ativar / Desativar o som ao selecionar e inserir toques</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <div class="key-combo"><kbd>Shift</kbd><span>+</span><kbd>D</kbd></div>
+                            <span>Alternar modo edição / estudo</span>
                         </div>
                         <div class="shortcut-item">
                             <div class="key-combo"><kbd>Shift</kbd><span>+</span><kbd>Q</kbd></div>

@@ -16,6 +16,7 @@ import { setupNewArrangementModal } from './ui/newArrangementModal.js';
 import { isDirty } from './core/state.js';
 import { setupExportEvents } from './services/export.js';
 import { setupHelpEvents, handleHelpQueryParams } from './ui/help.js';
+import { setupStudyModeEvents } from './ui/studyMode.js';
 
 window.addEventListener("resize", renderRepeats);
 
@@ -45,6 +46,7 @@ window.addEventListener("beforeunload", (event) => {
 
 document.addEventListener("DOMContentLoaded", () => {
     try {
+        setupStudyModeEvents(); // antes do primeiro desenho: aparelho de toque já nasce em modo estudo
         renderScore();
         setupToolbarEvents();
         setupGridEvents();

@@ -6,6 +6,7 @@ import { updateToolbarPalettes } from './toolbar.js';
 import { renderRepeats } from './repeat.js';
 import { updateLoopBarVisuals } from './loop.js';
 import { historyManager } from '../core/history.js';
+import { isStudyMode } from '../core/mode.js';
 import {
     copySelectedMeasures,
     cutSelectedMeasures,
@@ -385,6 +386,7 @@ export function renderScore() {
 }
 
 export function addMeasureToEnd() {
+    if (isStudyMode()) return;
     historyManager.pushState();
 
     // Herda a métrica do último compasso

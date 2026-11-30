@@ -1,6 +1,7 @@
 import { scoreState, createEmptyMeasure, openVolumePanels } from '../core/state.js';
 import { INSTRUMENT_PRESETS, getVolumeIcon } from '../core/constants.js';
 import { historyManager } from '../core/history.js';
+import { isStudyMode } from '../core/mode.js';
 import { updateToolbarPalettes } from './toolbar.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
@@ -21,6 +22,7 @@ export function setupInstrumentControlEvents() {
             item.className = "inst-dropdown-item";
             item.innerHTML = `<img src="${preset.iconSvg}" class="ui-icon-inst-sm" alt="${preset.name}"> <span>${preset.name}</span>`;
             item.addEventListener("click", () => {
+                if (isStudyMode()) return;
                 addNewInstrument(typeKey);
                 addInstDropdown.classList.remove("visible");
             });
@@ -55,6 +57,7 @@ export function setupInstrumentControlEvents() {
 
         addInstBtn.addEventListener("click", (e) => {
             e.stopPropagation();
+            if (isStudyMode()) return;
             const opening = !addInstDropdown.classList.contains("visible");
             addInstDropdown.classList.toggle("visible", opening);
             if (opening) placeAddMenu();
@@ -68,6 +71,7 @@ export function setupInstrumentControlEvents() {
         // Previne o drag-and-drop do card ao interagir com sliders ou inputs
         sidebarList.addEventListener("dragstart", (e) => {
             if (
+                isStudyMode() ||
                 e.target.closest(".vol-slider") ||
                 e.target.closest("input") ||
                 e.target.closest(".vol-display-box") ||
@@ -88,7 +92,7 @@ export function setupInstrumentControlEvents() {
         // Atualização do Evento de Duplo Clique no Sidebar
         sidebarList.addEventListener("dblclick", (e) => {
             const card = e.target.closest(".instrument-card");
-            if (!card) return;
+            if (!card || isStudyMode()) return;
 
             const instId = card.dataset.instrumentId;
             const inst = scoreState.instruments.find(i => i.id === instId);
@@ -189,6 +193,7 @@ export function setupInstrumentControlEvents() {
 
         sidebarList.addEventListener("drop", (e) => {
             e.preventDefault();
+            if (isStudyMode()) return;
             const targetCard = e.target.closest(".instrument-card");
             if (!targetCard || !draggedInstId) return;
 
@@ -246,7 +251,11 @@ document.addEventListener("click", (e) => {
 
 // Ações dos botões do card (ocultar, solo, duplicar, limpar, excluir; todas entram no desfazer). Renomear (duplo clique) e mover (arrastar) ficam
 // nos próprios eventos do card.
+// Ações que mexem na estrutura (duplicar, limpar, excluir): bloqueadas no modo estudo
+const STRUCTURAL_ACTIONS = ["duplicate-inst", "clear-inst", "delete-inst"];
+
 function runInstrumentAction(action, instId) {
+    if (isStudyMode() && STRUCTURAL_ACTIONS.includes(action)) return;
     const instIndex = scoreState.instruments.findIndex(i => i.id === instId);
     if (instIndex === -1) return;
     const inst = scoreState.instruments[instIndex];
@@ -359,7 +368,7 @@ export function updateInstrumentVolume(instId, volume) {
 
 export function addNewInstrument(typeKey) {
     const preset = INSTRUMENT_PRESETS[typeKey];
-    if (!preset) return;
+    if (!preset || isStudyMode()) return;
 
     historyManager.pushState();
 

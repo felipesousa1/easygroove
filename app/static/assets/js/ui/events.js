@@ -7,6 +7,7 @@ import { keepInViewport } from './placement.js';
 import { selectActiveInstrument } from './toolbar.js';
 import { getStrokeVisual } from './beams.js';
 import { TIME_SIGNATURES, BPM_MIN, BPM_MAX, STICKING_CYCLE } from '../core/constants.js';
+import { isStudyMode } from '../core/mode.js';
 
 export function setupGridEvents() {
     const scoreGrid = document.getElementById("score-grid");
@@ -71,7 +72,7 @@ export function setupGridEvents() {
     // Manulação: cada clique no botão abaixo do toque alterna vazio -> D -> E -> vazio
     scoreGrid.addEventListener("click", (e) => {
         const cell = e.target.closest(".sticking-cell");
-        if (!cell) return;
+        if (!cell || isStudyMode()) return;
 
         const instrument = scoreState.instruments[parseInt(cell.dataset.instIndex, 10)];
         const beatObj = instrument?.pattern[parseInt(cell.dataset.measure, 10)]?.[parseInt(cell.dataset.beat, 10)];
@@ -93,7 +94,7 @@ export function setupGridEvents() {
 
     scoreGrid.addEventListener("mousedown", (e) => {
         const slot = e.target.closest(".note-slot");
-        if (!slot) return;
+        if (!slot || isStudyMode()) return;
 
         const instIndex = parseInt(slot.dataset.instIndex, 10);
         const measure = parseInt(slot.dataset.measure, 10);
@@ -182,7 +183,7 @@ export function setupHeaderEvents() {
             titleInput.style.display = "none";
         }
 
-        titleDisplay.addEventListener("dblclick", startEditingTitle);
+        titleDisplay.addEventListener("dblclick", () => { if (!isStudyMode()) startEditingTitle(); });
 
         titleInput.addEventListener("keydown", (e) => {
             if (e.key === "Enter") saveTitle();
@@ -194,7 +195,7 @@ export function setupHeaderEvents() {
 
     document.getElementById("measures-track")?.addEventListener("click", (e) => {
         const badgeBtn = e.target.closest(".time-sig-badge-btn");
-        if (!badgeBtn) return;
+        if (!badgeBtn || isStudyMode()) return;
 
         e.stopPropagation();
         const measureIndex = parseInt(badgeBtn.dataset.measureIndex, 10);
@@ -347,6 +348,7 @@ export function setupMainMenuEvents() {
 
     document.getElementById("menu-opt-new")?.addEventListener("click", () => {
         menuDropdown.classList.remove("active");
+        if (isStudyMode()) return;
         openNewArrangementModal();
     });
 
@@ -372,6 +374,7 @@ export function setupMainMenuEvents() {
     });
 
     document.getElementById("menu-opt-import-json")?.addEventListener("click", () => {
+        if (isStudyMode()) return;
         menuDropdown.classList.remove("active");
         if (importFileInput) importFileInput.click();
     });

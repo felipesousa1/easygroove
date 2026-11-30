@@ -1,0 +1,111 @@
+/* ==========================================
+   MODO ESTUDO
+   A partitura fica travada: tira da tela tudo o que edita a estrutura (barra de toques, botões de duplicar/limpar/excluir,
+   menus do compasso, ritornelo, métrica, subdivisão, + instrumento/+ compasso). Continuam: tocar, loop, metrônomo, BPM,
+   mover o playhead e, nos cards, ocultar, solo e volume. Os bloqueios de verdade estão no JS (isStudyMode em core/mode.js);
+   o CSS só tira os controles de vista e impede o ponteiro de "escrever" na grade.
+   ========================================== */
+
+/* ---------- Botão Edição / Estudo no cabeçalho ---------- */
+.mode-toggle {
+  padding: 0 14px;
+  height: 42px;
+  font-size: 0.9rem;
+}
+
+.mode-toggle .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.mode-toggle.is-study {
+  background-color: var(--color-purple-primary);
+  border-color: var(--color-purple-primary);
+  color: #ffffff;
+}
+
+.mode-toggle.is-study:hover {
+  background-color: #4a0a8a;
+  border-color: #4a0a8a;
+}
+
+/* Aparelho de toque só tem o estudo: sem botão nem item de menu para alternar */
+@media (hover: none) and (pointer: coarse) {
+  .mode-toggle,
+  #menu-opt-mode {
+    display: none !important;
+  }
+}
+
+/* ---------- Controles de edição que somem ---------- */
+body.study-mode .floating-editor-bar,
+body.study-mode #selection-quick-toolbar,
+body.study-mode .add-instrument-wrapper,
+body.study-mode .inst-side-right,
+body.study-mode .btn-add-measure-track,
+body.study-mode .measure-menu-btn,
+body.study-mode .measure-loop-btn,
+body.study-mode .repeat-handle,
+body.study-mode .btn-repeat-minus,
+body.study-mode .btn-repeat-plus,
+body.study-mode #menu-opt-new,
+body.study-mode #menu-opt-import-json,
+body.study-mode #menu-opt-toolbar {
+  display: none !important;
+}
+
+/* ---------- A grade não responde ao ponteiro de edição ---------- */
+body.study-mode .note-slot,
+body.study-mode .sticking-cell,
+body.study-mode .clickable-beam,
+body.study-mode .time-sig-badge-btn {
+  pointer-events: none;
+}
+
+/* Manulação já escrita continua visível; só o botão vazio (que aparecia no hover para escrever) some */
+body.study-mode .sticking-cell.no-note {
+  visibility: hidden;
+}
+
+body.study-mode .note-slot {
+  cursor: default;
+}
+
+body.study-mode #title-display {
+  cursor: default;
+}
+
+/* Cards: sem arrastar para reordenar nem renomear */
+body.study-mode .instrument-card {
+  cursor: default;
+}
+
+body.study-mode .inst-name {
+  cursor: default;
+}
+
+/* ---------- Celular sem arranjo aberto ---------- */
+.study-empty {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: var(--color-gray-bg);
+  color: var(--color-text-main);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.study-empty.visible {
+  display: flex;
+}
+
+.study-empty .btn-modal-primary {
+  text-decoration: none;
+}

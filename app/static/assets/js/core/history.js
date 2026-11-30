@@ -1,5 +1,6 @@
 import { scoreState, setIsDirty } from './state.js';
 import { renderScore } from '../ui/renderScore.js';
+import { isStudyMode } from './mode.js';
 
 export const historyManager = {
     undoStack: [],
@@ -21,6 +22,8 @@ export const historyManager = {
     },
 
     pushState() {
+        // Modo estudo: os ajustes permitidos (volume, solo, ocultar) valem só para a sessão, não entram no desfazer nem sujam o arranjo
+        if (isStudyMode()) return;
         this.undoStack.push(this.getSnapshot());
         if (this.undoStack.length > this.maxHistory) {
             this.undoStack.shift();
@@ -32,7 +35,7 @@ export const historyManager = {
     },
 
     undo() {
-        if (this.undoStack.length === 0) return;
+        if (isStudyMode() || this.undoStack.length === 0) return;
         this.redoStack.push(this.getSnapshot());
         const previousSnapshot = this.undoStack.pop();
         this.applySnapshot(previousSnapshot);
@@ -41,7 +44,7 @@ export const historyManager = {
     },
 
     redo() {
-        if (this.redoStack.length === 0) return;
+        if (isStudyMode() || this.redoStack.length === 0) return;
         this.undoStack.push(this.getSnapshot());
         const nextSnapshot = this.redoStack.pop();
         this.applySnapshot(nextSnapshot);
