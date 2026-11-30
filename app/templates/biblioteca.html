@@ -184,37 +184,11 @@
         </div>
     </div>
 
-    <!-- Modal Fale conosco -->
-    <div class="lib-modal-overlay" id="feedback-modal">
-        <div class="lib-modal-content">
-            <h3 class="lib-modal-title">Fale conosco</h3>
-            <p class="lib-modal-text">Dúvida, sugestão ou bug? Escreva abaixo e abriremos o seu aplicativo de e-mail
-                com a mensagem pronta para enviar.</p>
-            <form id="feedback-form" class="lib-feedback-form">
-                <select id="feedback-subject" class="lib-sort-select" aria-label="Assunto">
-                    <option value="Dúvida">Dúvida</option>
-                    <option value="Sugestão">Sugestão</option>
-                    <option value="Problema (bug)">Problema (bug)</option>
-                    <option value="Outro">Outro</option>
-                </select>
-                <textarea id="feedback-message" class="lib-textarea" rows="5" required
-                    placeholder="Escreva sua mensagem..."></textarea>
-                <div class="lib-modal-actions">
-                    <button type="button" class="lib-btn-add-dashed" id="btn-cancel-feedback"
-                        style="border: none;">Cancelar</button>
-                    <button type="submit" class="lib-btn-hero" style="align-items: center;">Enviar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     {% include "partials/site_footer.html" %}
 
     <div class="lib-toast" id="lib-toast" role="status" aria-live="polite" hidden></div>
 
     <!-- Script modularizado da biblioteca -->
-    <script>window.SITE_EMAIL = {{ site.email | tojson }};</script>
-    <script src="assets/js/services/feedback.js"></script>
     <script type="module" src="assets/js/pages/biblioteca.js"></script>
     <script src="assets/js/pages/biblioteca-actions.js"></script>
     <script type="module" src="assets/js/pages/biblioteca-player.js"></script>

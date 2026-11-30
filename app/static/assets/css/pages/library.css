@@ -1080,37 +1080,13 @@
 }
 
 /* ==========================================
-   FALE CONOSCO (MODAL)
+   TEXTO DE APOIO DOS MODAIS
    ========================================== */
 .lib-modal-text {
   font-size: 0.9rem;
   color: var(--color-text-muted);
   line-height: 1.5;
   margin: 0 0 14px 0;
-}
-
-.lib-feedback-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.lib-textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 110px;
-  padding: 10px 12px;
-  border: 1.5px solid var(--color-gray-border);
-  border-radius: 10px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.95rem;
-  color: var(--color-text-main);
-  outline: none;
-}
-
-.lib-textarea:focus {
-  border-color: #360566;
-  box-shadow: 0 0 0 3px rgba(54, 5, 102, 0.1);
 }
 
 /* ==========================================

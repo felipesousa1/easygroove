@@ -1,5 +1,5 @@
-import { showToast } from './toast.js';
 import { INSTRUMENT_PRESETS, STROKE_DEFINITIONS } from '../core/constants.js';
+import { showToast } from './toast.js';
 
 const TOUR_SLIDES = [
     // SLIDE 1: CABEÇALHO PRINCIPAL
@@ -161,26 +161,23 @@ export function setupHelpEvents() {
         if (document.getElementById("tour-overlay")?.classList.contains("active")) renderSlide();
     });
 
+    // Copiar o e-mail de contato (a API de área de transferência exige HTTPS/localhost; senão seleciona o texto para Ctrl+C)
+    document.getElementById("btn-copy-email")?.addEventListener("click", async () => {
+        const emailEl = document.getElementById("contact-email");
+        const email = emailEl?.textContent.trim();
+        if (!email) return;
+        try {
+            await navigator.clipboard.writeText(email);
+            showToast("E-mail copiado!");
+        } catch (e) {
+            window.getSelection()?.selectAllChildren(emailEl);
+            showToast("Selecionado: use Ctrl+C para copiar.");
+        }
+    });
+
     document.getElementById("btn-tour-next")?.addEventListener("click", nextSlide);
     document.getElementById("btn-tour-prev")?.addEventListener("click", prevSlide);
     document.getElementById("btn-tour-skip")?.addEventListener("click", endTour);
-
-    document.getElementById("contact-feedback-form")?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const input = document.getElementById("feedback-message-input");
-        const message = input.value.trim();
-        if (!message) return;
-
-        // Abre o aplicativo de e-mail com a mensagem pronta (não há backend de feedback)
-        if (window.openFeedbackMail) {
-            window.openFeedbackMail("Feedback do editor", message);
-            showToast("Abrindo seu aplicativo de e-mail...");
-        } else {
-            showToast("Não foi possível abrir o e-mail de contato.", true);
-        }
-        input.value = "";
-        helpModal.classList.remove("active");
-    });
 }
 
 // Abre a ajuda em uma aba específica ("tour", "shortcuts"...)

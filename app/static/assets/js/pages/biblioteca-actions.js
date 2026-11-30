@@ -1,5 +1,5 @@
 // Funcionalidades extras da biblioteca: exibição, importar/exportar/duplicar, exclusão com desfazer,
-// seleção em lote, contadores de coleções e fale conosco. Carregado depois de biblioteca.js.
+// seleção em lote e contadores de coleções. Carregado depois de biblioteca.js.
 document.addEventListener("DOMContentLoaded", () => {
     const grid = document.getElementById("arrangements-grid");
     const searchInput = document.getElementById("lib-search-input");
@@ -561,34 +561,4 @@ document.addEventListener("DOMContentLoaded", () => {
     // A altura da página muda sem rolagem (busca, troca grade/lista): reposiciona também nesses casos
     if (window.ResizeObserver) new ResizeObserver(placeFab).observe(document.body);
     placeFab();
-
-    // ==========================================
-    // FALE CONOSCO
-    // ==========================================
-    const feedbackModal = document.getElementById("feedback-modal");
-    const feedbackForm = document.getElementById("feedback-form");
-
-    document.getElementById("btn-open-feedback")?.addEventListener("click", () => {
-        feedbackModal?.classList.add("active");
-        document.getElementById("feedback-message")?.focus();
-    });
-
-    document.getElementById("btn-cancel-feedback")?.addEventListener("click", () => {
-        feedbackModal?.classList.remove("active");
-    });
-
-    feedbackModal?.addEventListener("click", (e) => {
-        if (e.target === feedbackModal) feedbackModal.classList.remove("active");
-    });
-
-    feedbackForm?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const subject = document.getElementById("feedback-subject").value;
-        const message = document.getElementById("feedback-message").value.trim();
-        if (!message) return;
-
-        window.openFeedbackMail(subject, message);
-        feedbackModal.classList.remove("active");
-        document.getElementById("feedback-message").value = "";
-    });
 });

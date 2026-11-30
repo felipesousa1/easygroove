@@ -413,8 +413,6 @@
     </div>
 
     <!-- Scripts -->
-    <script>window.SITE_EMAIL = {{ site.email | tojson }};</script>
-    <script src="assets/js/services/feedback.js"></script>
     <script type="module" src="assets/js/main.js"></script>
 
     <!-- Modal Inicial: Configuração de Novo Arranjo -->
@@ -520,7 +518,7 @@
                 <button type="button" class="help-tab-btn active" data-tab="tutorial">Tutorial Guiado</button>
                 <button type="button" class="help-tab-btn" data-tab="strokes">Mapa de Toques</button>
                 <button type="button" class="help-tab-btn" data-tab="shortcuts">Atalhos do Teclado</button>
-                <button type="button" class="help-tab-btn" data-tab="contact">Fale Conosco</button>
+                <button type="button" class="help-tab-btn" data-tab="contact">Contato</button>
             </div>
 
             <!-- Conteúdo das Abas -->
@@ -670,22 +668,18 @@
                     </div>
                 </div>
 
-                <!-- ABA 3: FALE CONOSCO -->
+                <!-- ABA: CONTATO -->
                 <div id="help-tab-contact" class="help-tab-panel">
-                    <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 12px;">
-                        Encontrou um bug ou tem sugestões de melhoria? Envie seu feedback para a nossa equipe!
+                    <p style="color: #64748b; font-size: 0.9rem; line-height: 1.5; margin: 0 0 10px;">
+                        Encontrou um bug ou tem uma sugestão? Escreva para:
                     </p>
-                    <form id="contact-feedback-form" style="display: flex; flex-direction: column; gap: 12px;">
-                        <div>
-                            <label style="font-size: 0.8rem; font-weight: 600; color: #334155;">Sua Mensagem /
-                                Feedback</label>
-                            <textarea id="feedback-message-input" required rows="4"
-                                style="width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px; box-sizing: border-box; font-family: inherit;"
-                                placeholder="Conte-nos o que achou ou descreva o problema..."></textarea>
-                        </div>
-                        <button type="submit" class="btn-modal-primary" style="align-self: flex-end;">Enviar
-                            Feedback</button>
-                    </form>
+                    <div class="contact-email-row">
+                        <strong id="contact-email" class="contact-email">{{ site.email }}</strong>
+                        <button type="button" id="btn-copy-email" class="contact-email-copy" title="Copiar e-mail"
+                            aria-label="Copiar e-mail">
+                            <span class="icon" style="--icon:url('/assets/icons/ui-copy.svg')" aria-hidden="true"></span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
