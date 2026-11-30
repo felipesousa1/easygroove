@@ -1,9 +1,21 @@
 import { INSTRUMENT_PRESETS } from '../core/constants.js';
-import { scoreState } from '../core/state.js';
+import { scoreState, setCurrentArrangementId, setIsDirty } from '../core/state.js';
+import { historyManager } from '../core/history.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 
 let isEventsInitialized = false;
+
+// Um arranjo novo ou importado não é o arranjo salvo que estava aberto: solta o id (senão o salvar sobrescreveria o
+// antigo e o recarregar da página voltaria a ele), limpa o desfazer e tira o ?id= da URL
+function detachFromSavedArrangement() {
+    setCurrentArrangementId(null);
+    setIsDirty(false);
+    historyManager.undoStack = [];
+    historyManager.redoStack = [];
+    historyManager.updateButtonsState();
+    if (window.location.search.includes("id=")) window.history.replaceState(null, "", "/app");
+}
 
 // Instrumentos marcados por padrão em um arranjo novo (os demais aparecem desmarcados)
 const DEFAULT_INSTRUMENTS = ["surdo1", "surdo2", "surdo3", "caixa", "repique", "chocalho", "tamborim"];
@@ -91,12 +103,10 @@ export function setupNewArrangementModal() {
                 titleDisplay.textContent = selectedTitle;
             }
 
+            detachFromSavedArrangement();
             modalOverlay.classList.remove("active");
             renderScore();
-
-            if (typeof showToast === "function") {
-                showToast("Novo arranjo criado com sucesso!");
-            }
+            showToast("Novo arranjo criado com sucesso!");
         });
 
         // Ação de Importar JSON dentro do Modal
@@ -108,6 +118,7 @@ export function setupNewArrangementModal() {
             importFileInput.addEventListener("change", (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
+                e.target.value = ""; // permite escolher o mesmo arquivo de novo depois
 
                 const reader = new FileReader();
                 reader.onload = (event) => {
@@ -125,15 +136,13 @@ export function setupNewArrangementModal() {
                             titleDisplay.textContent = scoreState.title;
                         }
 
+                        detachFromSavedArrangement();
                         modalOverlay.classList.remove("active");
                         renderScore();
-
-                        if (typeof showToast === "function") {
-                            showToast("Arranjo importado com sucesso!");
-                        }
+                        showToast("Arranjo importado com sucesso!");
                     } catch (err) {
                         console.error("Erro ao importar JSON:", err);
-                        alert("Não foi possível carregar o arquivo. Certifique-se de ser um arquivo .json de arranjo válido.");
+                        showToast("Não foi possível importar. Use um arquivo .json de arranjo válido.", true);
                     }
                 };
                 reader.readAsText(file);

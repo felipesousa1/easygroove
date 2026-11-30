@@ -237,7 +237,7 @@ export async function exportScoreToAudio() {
         }
     } catch (err) {
         console.error("Erro na geração do áudio:", err);
-        alert("Ocorreu um erro ao gerar o arquivo de áudio.");
+        showToast("Ocorreu um erro ao gerar o arquivo de áudio.", true);
     }
 }
 

@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 htmx.trigger("#lib-search-input", "search");
                 window.libActions?.refreshCollections();
             } else {
-                alert("Erro ao salvar coleções.");
+                window.libActions?.showToast("Não foi possível salvar as coleções.", { isError: true });
             }
             return;
         }
@@ -339,8 +339,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         li.remove();
                         window.libActions?.adjustStat("colecoes", 1);
                         await window.libActions?.refreshCollections();
-                    } else { li.remove(); alert("Erro ao criar coleção."); }
-                } catch (e) { li.remove(); }
+                    } else { li.remove(); window.libActions?.showToast("Não foi possível criar a coleção.", { isError: true }); }
+                } catch (e) { li.remove(); window.libActions?.showToast("Falha de conexão com o servidor.", { isError: true }); }
             };
 
             input.addEventListener("keydown", (e) => {

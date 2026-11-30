@@ -57,9 +57,15 @@ export async function checkAuthStatus() {
     }
 }
 
+// Salvamento em andamento: um segundo clique (ou Ctrl+S) antes da resposta mandaria outro POST e o servidor
+// recusaria com "já existe arranjo com este nome", pois o primeiro ainda não devolveu o id
+let isSaving = false;
+
 export async function saveCurrentArrangement() {
     const saveBtn = document.getElementById("btn-save-project");
-    if (saveBtn && saveBtn.disabled) return;
+    if ((saveBtn && saveBtn.disabled) || isSaving) return;
+    isSaving = true;
+    if (saveBtn) saveBtn.classList.add("is-saving");
 
     const { loopState, strokeFeedback, ...scoreDataToSave } = scoreState;
 
@@ -114,6 +120,9 @@ export async function saveCurrentArrangement() {
     } catch (error) {
         console.error("Erro de conexão ao salvar:", error);
         showToast("Falha de conexão com o servidor.", true);
+    } finally {
+        isSaving = false;
+        saveBtn?.classList.remove("is-saving");
     }
 }
 
@@ -145,7 +154,7 @@ export async function loadArrangementFromURL() {
             updateSaveButtonState(false);
             updateGuestMenu(false);
             // Exibe o toast informativo mantendo o usuário no editor com as notas salvas na tela
-            showToast("Você precisa estar logado para salvar o arranjo.");
+            showToast("Faça login para abrir este arranjo.", true);
             return;
         }
 

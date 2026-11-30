@@ -3,6 +3,7 @@ import { INSTRUMENT_PRESETS, getVolumeIcon } from '../core/constants.js';
 import { historyManager } from '../core/history.js';
 import { updateToolbarPalettes } from './toolbar.js';
 import { renderScore } from './renderScore.js';
+import { showToast } from './toast.js';
 
 export function setupInstrumentControlEvents() {
     const sidebarList = document.getElementById("instruments-sidebar-list");
@@ -220,7 +221,7 @@ function runInstrumentAction(action, instId) {
     const inst = scoreState.instruments[instIndex];
 
     if (action === "delete-inst" && scoreState.instruments.length <= 1) {
-        alert("O arranjo precisa ter no mínimo 1 instrumento.");
+        showToast("O arranjo precisa ter no mínimo 1 instrumento.", true);
         return;
     }
 

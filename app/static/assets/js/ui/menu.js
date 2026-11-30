@@ -2,6 +2,7 @@ import { scoreState, getClipboard } from '../core/state.js';
 import { historyManager } from '../core/history.js';
 import { TIME_SIGNATURES } from '../core/constants.js';
 import { renderScore } from './renderScore.js';
+import { showToast } from './toast.js';
 import { keepInViewport } from './placement.js';
 import { copyFullColumnMeasure, pasteFullColumnMeasure } from '../interaction/clipboard.js';
 
@@ -164,7 +165,7 @@ export function handleMeasureAction(action, index) {
 
         case "delete":
             if (scoreState.measuresCount <= 1) {
-                alert("O arranjo precisa ter no mínimo 1 compasso.");
+                showToast("O arranjo precisa ter no mínimo 1 compasso.", true);
                 return;
             }
             scoreState.measuresConfig.splice(index, 1);
