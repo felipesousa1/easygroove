@@ -57,7 +57,7 @@ export const scoreState = {
     loopState: {
         active: false,
         mode: "measures", // "measures" (travado em compassos) | "free" (encaixe por subdivisão)
-        empty: false, // true = loop zerado, sem intervalo definido
+        empty: true, // true = loop zerado, sem intervalo definido (padrão ao abrir: desativado e sem ocupar o arranjo todo)
         startMeasure: 0,
         endMeasure: 1, // exclusivo; === measuresCount com endUnit 0 = fim da partitura
         startUnit: 0, // deslocamento em subdivisões dentro do compasso inicial (modo livre)

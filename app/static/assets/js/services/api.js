@@ -172,9 +172,9 @@ export async function loadArrangementFromURL() {
             scoreState.loopState = {
                 active: false,
                 mode: scoreState.loopState?.mode || "measures",
-                empty: false,
+                empty: true, // abre zerado: o loop só passa a valer depois que o usuário o define
                 startMeasure: 0,
-                endMeasure: scoreState.measuresCount,
+                endMeasure: Math.min(1, scoreState.measuresCount),
                 startUnit: 0,
                 endUnit: 0
             };

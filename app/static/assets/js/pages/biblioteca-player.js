@@ -123,8 +123,8 @@ function applyArrangement(data) {
     scoreState.bpm = clampBpm(scoreState.bpm, 90);
 
     scoreState.loopState = {
-        active: false, mode: "measures", empty: false,
-        startMeasure: 0, endMeasure: scoreState.measuresCount, startUnit: 0, endUnit: 0,
+        active: false, mode: "measures", empty: true,
+        startMeasure: 0, endMeasure: Math.min(1, scoreState.measuresCount), startUnit: 0, endUnit: 0,
     };
 }
 
