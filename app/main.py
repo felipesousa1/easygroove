@@ -87,6 +87,18 @@ async def get_index(
     return templates.TemplateResponse(request=request, name="login.html")
 
 
+@app.get("/login")
+async def get_login(
+    request: Request,
+    current_user: Optional[User] = Depends(get_user_from_cookie),
+):
+    # Destino do redirecionamento de quem não está logado (ex.: /biblioteca) e do link de recuperação de senha por e-mail.
+    # Com ?reset_token= a página de login sempre abre, mesmo para quem já está logado, para poder redefinir a senha.
+    if current_user and "reset_token" not in request.query_params:
+        return RedirectResponse(url="/biblioteca", status_code=status.HTTP_303_SEE_OTHER)
+    return templates.TemplateResponse(request=request, name="login.html")
+
+
 @app.get("/healthz", include_in_schema=False)
 async def healthz():
     # Verificação de saúde leve para o provedor de hospedagem (sem tocar no banco)
