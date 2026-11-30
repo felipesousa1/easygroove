@@ -2,7 +2,7 @@
 
 Plataforma web de código aberto para escrita, reprodução e organização de partituras simplificadas de percussão de ritmos brasileiros. Backend desenvolvido com FastAPI e SQLModel, frontend com Jinja2 e HTMX e um editor em JavaScript puro, com reprodução sonora no navegador via Web Audio API (Tone.js).
 
-<!-- Capturas de tela: adicionar imagens em docs/ e descomentar as linhas abaixo
+<!-- Capturas de tela: adicione imagens em docs/ e descomente as linhas abaixo
 ![Editor de partituras](docs/editor.png)
 ![Biblioteca de arranjos](docs/biblioteca.png)
 -->
