@@ -134,13 +134,3 @@ body.study-mode .inst-name {
 .study-empty .btn-modal-primary {
   text-decoration: none;
 }
-
-/* Celular: o contador do ritornelo (ex.: 2x) colado no início, sempre visível mesmo com o meio fora da tela */
-@media (hover: none) and (pointer: coarse) {
-  body.study-mode .repeat-control-pill {
-    left: 8px;
-    transform: none;
-    top: -24px;
-    padding: 2px 10px;
-  }
-}

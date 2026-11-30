@@ -151,7 +151,7 @@ export async function exportScoreToAudio() {
         const secondsPerBeat = 60 / bpm;
 
         // 1. Obtém a sequência de execução real considerando os ritornelos
-        const sequence = window.audioEngine ? window.audioEngine.getPlaybackSequence() : Array.from({ length: scoreState.measuresCount }, (_, i) => i);
+        const sequence = window.audioEngine ? window.audioEngine.getPlaybackSequence(true) : Array.from({ length: scoreState.measuresCount }, (_, i) => i);
 
         // 2. Calcula o número total de batidas (beats) com base na sequência com ritornelos
         let totalBeats = 0;

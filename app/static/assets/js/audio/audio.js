@@ -1006,10 +1006,18 @@ export const audioEngine = {
         this.triggerStroke(effectiveInst, strokeType, Tone.now());
     },
 
-    getPlaybackSequence() {
+    // Ordem em que os compassos tocam (com ritornelos expandidos). Com loop ativo, só valem os ritornelos que cabem
+    // inteiros dentro do trecho: um loop num compasso de dentro de um ritornelo repete esse compasso, e não os vizinhos
+    // (antes o trecho "vazava" para o compasso ao lado). `ignoreLoop` dá a sequência completa (ex.: exportação).
+    getPlaybackSequence(ignoreLoop = false) {
         const sequence = [];
         let m = 0;
-        const repeats = (scoreState.repeats || []).slice().sort((a, b) => a.start - b.start);
+        let repeats = (scoreState.repeats || []).slice().sort((a, b) => a.start - b.start);
+
+        if (!ignoreLoop && this.isLoopActive()) {
+            const { startMeasure, endMeasure } = scoreState.loopState;
+            repeats = repeats.filter(r => r.start >= startMeasure && r.end <= endMeasure - 1);
+        }
 
         while (m < scoreState.measuresCount) {
             const repeat = repeats.find(r => r.start === m);
@@ -1106,7 +1114,11 @@ export const audioEngine = {
         const repeats = (scoreState.repeats || []).map(r => [r.start, r.end, r.times]);
         // Quantas subdivisões cada tempo usa define em quais ticks os eventos são agendados
         const subdivisions = sigs.map((_, m) => this.getBeatSubdivisionOptions(m).map(opts => opts.join("")).join(","));
-        return JSON.stringify([scoreState.measuresCount, sigs, repeats, subdivisions, this.isLoopActive()]);
+        // O trecho do loop também muda a ordem dos compassos (ritornelos) e a posição válida do cursor
+        const loop = this.isLoopActive()
+            ? [scoreState.loopState.startMeasure, scoreState.loopState.startUnit, scoreState.loopState.endMeasure, scoreState.loopState.endUnit]
+            : null;
+        return JSON.stringify([scoreState.measuresCount, sigs, repeats, subdivisions, this.isLoopActive(), loop]);
     },
 
     // Para cada tempo do compasso, a lista de subdivisões distintas usadas pelos instrumentos
