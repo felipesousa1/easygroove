@@ -14,7 +14,7 @@ Plataforma web de código aberto para escrita, reprodução e organização de p
 - **Reprodução:** player com metrônomo, loop, ritornelos, solo/mudo e volume por instrumento, usando amostras gravadas e síntese sonora.
 - **Edição:** desfazer/refazer, seleção multi-instrumento, copiar/colar, pintura por arraste e atalhos de teclado.
 - **Biblioteca:** arranjos organizados em coleções, com busca, ordenação, duplicação e importação.
-- **Exportação:** JSON, PDF (grade geral e particella) e áudio em WAV.
+- **Exportação:** arranjo em JSON e áudio em WAV.
 - **Contas:** cadastro, login, recuperação de senha por e-mail e modo convidado.
 - **Responsivo:** uso em computador e celular.
 
