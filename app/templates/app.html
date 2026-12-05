@@ -9,7 +9,7 @@
     {% include "partials/styles.html" %}
     <!-- Tone.js baixa em paralelo (defer) e executa antes dos módulos do editor -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js" defer></script>
-    <link rel="icon" type="image/png" href="assets/icons/logo.png">
+    {% include "partials/favicon.html" %}
     <script>
         // Oculta a página inteira até tudo carregar (CSS, ícones, arranjo do ?id=) para um fade-in único
         document.documentElement.classList.add("is-loading");

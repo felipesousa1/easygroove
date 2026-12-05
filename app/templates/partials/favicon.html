@@ -1,0 +1,13 @@
+<!-- Ícone da aba: logo roxo no tema claro, branco no tema escuro (troca na hora se o tema mudar).
+     É trocado por JS porque nem todo navegador respeita o atributo media em <link rel="icon">. -->
+<link rel="icon" type="image/png" href="assets/icons/logo.png" id="favicon">
+<script>
+    (function () {
+        var dark = window.matchMedia("(prefers-color-scheme: dark)");
+        function apply() {
+            document.getElementById("favicon").href = "assets/icons/" + (dark.matches ? "logo-white.png" : "logo.png");
+        }
+        apply();
+        if (dark.addEventListener) dark.addEventListener("change", apply);
+    })();
+</script>
