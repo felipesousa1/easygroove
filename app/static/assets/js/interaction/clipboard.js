@@ -1,5 +1,5 @@
 import { scoreState, createEmptyMeasure, setClipboard, getClipboard } from '../core/state.js';
-import { TIME_SIGNATURES } from '../core/constants.js';
+import { TIME_SIGNATURES, STROKE_DEFINITIONS, INSTRUMENT_PRESETS, sanitizeStrokes } from '../core/constants.js';
 import { historyManager } from '../core/history.js';
 import { showToast } from '../ui/toast.js';
 import { renderScore } from '../ui/renderScore.js';
@@ -20,6 +20,14 @@ function isPatternEmpty(patterns) {
             return beat.notes.every(note => note === null || note === "empty") && !(beat.hands || []).some(Boolean);
         });
     });
+}
+
+// Primeiro toque dos padrões que o instrumento não sabe tocar (a mesma família não basta: o Surdo 3ª tem toques que o 1ª e o 2ª não têm)
+function findUnsupportedStroke(patterns, inst) {
+    const preset = INSTRUMENT_PRESETS[inst.id.split("_")[0]];
+    const allowed = new Set(preset ? preset.availableStrokes : sanitizeStrokes(inst.availableStrokes));
+    const notes = patterns.flatMap(measure => (measure || []).flatMap(beat => beat?.notes || []));
+    return sanitizeStrokes(notes.filter(note => note && note !== "empty")).find(note => !allowed.has(note));
 }
 
 // Cópia de seleção (suporta 1 ou mais instrumentos e compassos)
@@ -129,6 +137,12 @@ export function checkPasteCompatibility(targetInstId, targetMeasureIndex) {
                     reason: `Incompatível: ${destInst.name} não é da mesma família do instrumento copiado.`
                 };
             }
+        }
+
+        const unsupported = findUnsupportedStroke(sourceItem.patterns, destInst);
+        if (unsupported) {
+            const label = STROKE_DEFINITIONS[unsupported]?.label || unsupported;
+            return { compatible: false, reason: `Incompatível: ${destInst.name} não tem o toque "${label}".` };
         }
 
         // Validação de Métricas / Quantidade de Tempos
