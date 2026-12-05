@@ -1,4 +1,5 @@
 import { icon } from '../ui/icon.js';
+import { isTouchOnly } from '../core/mode.js';
 
 document.addEventListener("DOMContentLoaded", () => {
     // Logout
@@ -300,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("dblclick", (e) => {
         const titleSpan = e.target.closest(".lib-card-title");
-        if (titleSpan) {
+        if (titleSpan && !isTouchOnly()) {
             e.stopPropagation();
             clearTimeout(navTimer);
             startInlineRename(titleSpan.closest(".lib-card"));

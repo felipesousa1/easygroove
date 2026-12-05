@@ -57,9 +57,9 @@
             </svg>
         </button>
         <div class="lib-card-dropdown">
-            <a href="/app?id={{ arr.id }}" class="btn-action-edit" style="text-decoration: none; color: inherit; display: block;">Editar Arranjo</a>
-            <button type="button" class="btn-action-rename-card" data-id="{{ arr.id }}">Renomear</button>
-            <button type="button" class="btn-action-duplicate" data-id="{{ arr.id }}">Duplicar</button>
+            <a href="/app?id={{ arr.id }}" data-id="{{ arr.id }}" class="btn-action-edit" style="text-decoration: none; color: inherit; display: block;"><span class="only-desktop">Editar Arranjo</span><span class="only-touch">Abrir Arranjo</span></a>
+            <button type="button" class="btn-action-rename-card only-desktop" data-id="{{ arr.id }}">Renomear</button>
+            <button type="button" class="btn-action-duplicate only-desktop" data-id="{{ arr.id }}">Duplicar</button>
             <button type="button" class="btn-action-manage-cols" data-id="{{ arr.id }}">Gerenciar Coleções</button>
             <button type="button" class="btn-action-export-wav" data-id="{{ arr.id }}">Exportar .wav</button>
             <button type="button" class="btn-action-export" data-id="{{ arr.id }}">Exportar .json</button>
@@ -86,12 +86,13 @@
     </svg>
 
     {% if not has_any %}
-    <h3 class="lib-empty-title">Crie seu primeiro arranjo</h3>
-    <p class="lib-empty-text">Escreva uma batida de surdo, caixa, repique e companhia, ouça na hora e guarde tudo aqui.</p>
+    <h3 class="lib-empty-title"><span class="only-desktop">Crie seu primeiro arranjo</span><span class="only-touch">Nenhum arranjo ainda</span></h3>
+    <p class="lib-empty-text only-desktop">Escreva uma batida de surdo, caixa, repique e companhia, ouça na hora e guarde tudo aqui.</p>
+    <p class="lib-empty-text only-touch">Crie seus arranjos no computador para estudá-los aqui, ou importe um arquivo .json pronto.</p>
     <div class="lib-empty-actions">
-        <a href="/app" class="lib-btn-hero">Criar arranjo</a>
+        <a href="/app" class="lib-btn-hero only-desktop">Criar arranjo</a>
         <button type="button" class="lib-btn-hero-secondary btn-trigger-import">Importar .json</button>
-        <a href="/app?tour=1" class="lib-btn-hero-secondary">Ver tutorial</a>
+        <a href="/app?tour=1" class="lib-btn-hero-secondary only-desktop">Ver tutorial</a>
     </div>
     {% elif q %}
     <h3 class="lib-empty-title">Nada encontrado para “{{ q }}”</h3>
@@ -101,7 +102,7 @@
     </div>
     {% elif current_collection_id %}
     <h3 class="lib-empty-title">Esta coleção está vazia</h3>
-    <p class="lib-empty-text">Arraste um arranjo para ela ou use “Gerenciar Coleções” no menu do arranjo.</p>
+    <p class="lib-empty-text"><span class="only-desktop">Arraste um arranjo para ela ou use</span><span class="only-touch">Use</span> “Gerenciar Coleções” no menu do arranjo.</p>
     {% else %}
     <h3 class="lib-empty-title">Nenhum arranjo encontrado</h3>
     {% endif %}

@@ -7,7 +7,7 @@ import { keepInViewport } from './placement.js';
 import { selectActiveInstrument } from './toolbar.js';
 import { getStrokeVisual } from './beams.js';
 import { TIME_SIGNATURES, BPM_MIN, BPM_MAX, STICKING_CYCLE } from '../core/constants.js';
-import { isStudyMode } from '../core/mode.js';
+import { isStudyMode, isTouchOnly } from '../core/mode.js';
 
 export function setupGridEvents() {
     const scoreGrid = document.getElementById("score-grid");
@@ -374,7 +374,8 @@ export function setupMainMenuEvents() {
     });
 
     document.getElementById("menu-opt-import-json")?.addEventListener("click", () => {
-        if (isStudyMode()) return;
+        // No celular (sempre em estudo) importar é um jeito de abrir um arranjo pronto
+        if (isStudyMode() && !isTouchOnly()) return;
         menuDropdown.classList.remove("active");
         if (importFileInput) importFileInput.click();
     });

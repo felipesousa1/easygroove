@@ -115,6 +115,10 @@ export function setupNewArrangementModal() {
             btnImport.addEventListener("click", () => {
                 importFileInput.click();
             });
+            // Tela inicial do convidado no celular
+            document.getElementById("btn-study-import")?.addEventListener("click", () => {
+                importFileInput.click();
+            });
 
             importFileInput.addEventListener("change", (e) => {
                 const file = e.target.files[0];
@@ -139,7 +143,10 @@ export function setupNewArrangementModal() {
 
                         detachFromSavedArrangement();
                         modalOverlay.classList.remove("active");
+                        document.getElementById("study-empty")?.classList.remove("visible");
+                        document.body.classList.remove("no-arrangement");
                         renderScore();
+                        window.audioEngine?.preloadSamples(); // instrumentos do arquivo importado
                         showToast("Arranjo importado com sucesso!");
                     } catch (err) {
                         console.error("Erro ao importar JSON:", err);

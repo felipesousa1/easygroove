@@ -40,6 +40,7 @@ export function setupStudyModeEvents() {
     // Celular sem arranjo aberto: nada para estudar, só a orientação de abrir um da biblioteca
     if (isTouchOnly() && !window.location.search.includes("id=")) {
         document.getElementById("study-empty")?.classList.add("visible");
+        document.body.classList.add("no-arrangement"); // esconde player, título e exportação (css/editor/mobile.css)
     }
 
     const toggle = () => { setStudyMode(!isStudyMode()); };

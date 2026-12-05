@@ -1,5 +1,5 @@
 import { INSTRUMENT_PRESETS, STROKE_DEFINITIONS } from '../core/constants.js';
-import { isTouchOnly } from '../core/mode.js';
+import { isStudyMode, isTouchOnly } from '../core/mode.js';
 import { showToast } from './toast.js';
 
 const TOUR_SLIDES = [
@@ -12,13 +12,15 @@ const TOUR_SLIDES = [
                 selector: "#btn-main-menu",
                 title: "Menu Principal",
                 text: "Crie um novo arranjo, abra sua biblioteca, importe e exporte arquivos e ajuste as opções do editor.",
-                tip: "Cada opção do menu mostra o seu atalho ao lado do nome."
+                tip: "Cada opção do menu mostra o seu atalho ao lado do nome.",
+                study: { text: "Abra sua biblioteca, importe e exporte arquivos e ajuste as opções de reprodução.", tip: null }
             },
             {
                 selector: "#title-display",
                 title: "Título do Arranjo",
                 text: "Dê um nome ao seu arranjo. Dê um duplo clique no título para renomear.",
-                tip: "Atalho: Shift + R."
+                tip: "Atalho: Shift + R.",
+                study: { text: "Nome do arranjo que você está estudando.", tip: null }
             },
             {
                 selector: ".header-center",
@@ -36,7 +38,8 @@ const TOUR_SLIDES = [
                 selector: "#btn-save-project, #btn-export-popover",
                 title: "Salvar e Exportar",
                 text: "Salve o arranjo na sua conta ou exporte em áudio (.wav) ou arquivo (.json).",
-                tip: "Atalhos: Ctrl + S (salvar) e Shift + E (exportar)."
+                tip: "Atalhos: Ctrl + S (salvar) e Shift + E (exportar).",
+                study: { title: "Exportar", text: "Exporte o arranjo em áudio (.wav) ou arquivo (.json).", tip: "Atalho: Shift + E." }
             }
         ]
     },
@@ -64,13 +67,15 @@ const TOUR_SLIDES = [
                 selector: "#instruments-sidebar-list",
                 title: "Instrumentos",
                 text: "Cada card controla uma linha: volume, mudo, ocultar, duplicar e renomear. Arraste um card para reordenar as linhas.",
-                tip: "Clique no valor do volume para digitar a porcentagem."
+                tip: "Clique no valor do volume para digitar a porcentagem.",
+                study: { text: "Cada card controla uma linha: ajuste o volume, deixe em solo ou oculte o instrumento.", touchText: "Cada card controla uma linha: arraste a barra para ajustar o volume e toque no instrumento para ocultá-lo.", tip: null }
             },
             {
                 selector: "#measures-track, .playhead-lane",
                 title: "Compassos e Playhead",
                 text: "Veja a numeração e a métrica de cada compasso, crie ritornelos e abra o menu do compasso. Clique ou arraste a cabeça do playhead abaixo deles para mover o ponto de reprodução.",
-                tip: "Shift + N adiciona um compasso ao final."
+                tip: "Shift + N adiciona um compasso ao final.",
+                study: { text: "Veja a numeração, a métrica e os ritornelos. Clique ou arraste a cabeça do playhead abaixo dos compassos para mover o ponto de reprodução.", touchText: "Veja a numeração, a métrica e os ritornelos. Toque ou arraste a cabeça do playhead abaixo dos compassos para mover o ponto de reprodução.", tip: null }
             }
         ]
     },
@@ -78,6 +83,7 @@ const TOUR_SLIDES = [
     // SLIDE 4: GRADE INTERNA DE EDIÇÃO
     {
         title: "4. Edição das Notas",
+        editOnly: true,
         navPosition: "bottom",
         targets: [
             {
@@ -116,8 +122,16 @@ function getSlides() {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
     });
+    // No estudo os textos falam só do que dá para fazer sem editar
+    const adapt = (target) => {
+        if (!isStudyMode() || !target.study) return target;
+        const merged = { ...target, ...target.study };
+        if (isTouchOnly() && target.study.touchText) merged.text = target.study.touchText;
+        return merged;
+    };
     const available = TOUR_SLIDES
-        .map(slide => ({ ...slide, targets: slide.targets.filter(isVisible) }))
+        .filter(slide => !(slide.editOnly && isStudyMode()))
+        .map(slide => ({ ...slide, targets: slide.targets.filter(isVisible).map(adapt) }))
         .filter(slide => slide.targets.length > 0);
 
     const compact = window.innerWidth < 700 || window.innerHeight < 500;

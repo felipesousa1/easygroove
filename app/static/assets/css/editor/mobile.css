@@ -151,4 +151,21 @@
   .sticking-cell::before {
     display: none;
   }
+
+  /* importar continua disponível: abre um arranjo pronto */
+  body.study-mode #menu-opt-import-json {
+    display: flex !important;
+  }
+
+  /* sem arranjo aberto não há o que tocar, nomear ou exportar */
+  body.no-arrangement .header-center,
+  body.no-arrangement .arrangement-title-container,
+  body.no-arrangement .workspace-container,
+  body.no-arrangement #btn-export-popover,
+  body.no-arrangement #menu-opt-export-wav,
+  body.no-arrangement #menu-opt-export-json,
+  body.no-arrangement #menu-opt-feedback + .dropdown-divider, /* sobraria um divisor duplo */
+  body.no-arrangement #menu-opt-autoscroll {
+    display: none !important;
+  }
 }

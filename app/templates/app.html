@@ -329,10 +329,16 @@
         </div>
     </main>
 
-    <!-- Celular sem arranjo aberto: o app só estuda, então orienta a abrir um da biblioteca -->
+    <!-- Celular sem arranjo aberto: o app só estuda, então orienta a abrir um da biblioteca.
+         Convidado não tem biblioteca: só pode importar um arranjo em JSON -->
     <div id="study-empty" class="study-empty">
+        {% if is_guest %}
+        <p>Importe um arranjo (.json) para estudar.</p>
+        <button type="button" id="btn-study-import" class="btn-modal-primary">Importar JSON</button>
+        {% else %}
         <p>Abra um arranjo da sua biblioteca para estudar.</p>
         <a href="/biblioteca" class="btn-modal-primary">Ir para a biblioteca</a>
+        {% endif %}
     </div>
 
     <!-- 3. Toolbar Flutuante Inferior -->
@@ -464,7 +470,7 @@
             </div>
 
             <!-- Input invisível para carregar arquivos .json localmente -->
-            <input type="file" id="import-file-input" accept=".json" style="display: none;">
+            <input type="file" id="import-file-input" accept=".json,application/json" style="display: none;">
 
             <div class="lib-modal-actions"
                 style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
@@ -546,7 +552,7 @@
                         style="width: 100%; justify-content: center; padding: 12px; font-weight: 700;">
                         Iniciar Tour Interativo pela Interface
                     </button>
-                    <p style="color: #64748b; font-size: 0.8rem; margin-top: 14px; line-height: 1.5;">
+                    <p class="kbd-only" style="color: #64748b; font-size: 0.8rem; margin-top: 14px; line-height: 1.5;">
                         <strong>Modo estudo:</strong> o botão <em>Edição/Estudo</em>, ao lado de exportar, trava a
                         partitura para você tocar e acompanhar sem alterar nada por engano. No estudo você usa
                         play, loop, metrônomo e BPM, e ajusta volume, solo e ocultar de cada instrumento.
