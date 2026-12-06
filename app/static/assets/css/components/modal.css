@@ -372,31 +372,32 @@
 /* Garante que os balões possuam clique caso precisem */
 .tour-tooltip-card {
     position: absolute;
-    width: 300px;
+    width: 236px;
+    box-sizing: border-box;
     background: #ffffff;
-    border-radius: 12px;
-    padding: 14px 16px;
+    border-radius: 10px;
+    padding: 10px 12px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-    font-size: 0.88rem;
+    font-size: 0.78rem;
     color: #1e293b;
-    line-height: 1.5;
+    line-height: 1.4;
     pointer-events: auto;
 }
 
 .tour-tooltip-title {
     font-weight: 800;
-    font-size: 0.98rem;
+    font-size: 0.86rem;
     color: #360566;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     display: block;
 }
 
 .tour-tooltip-tip {
-    margin-top: 10px;
-    padding: 6px 8px;
+    margin-top: 6px;
+    padding: 4px 7px;
     background: #f8fafc;
     border-left: 3px solid #360566;
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     color: #475569;
     border-radius: 0 4px 4px 0;
 }
@@ -487,4 +488,16 @@
         justify-content: center;
         border-radius: 24px;
     }
+}
+
+/* Centralizada com left: 50%, a barra só teria metade da tela para se ajustar: pede a largura do conteúdo */
+.tour-navigation-bar {
+    width: max-content;
+    box-sizing: border-box;
+}
+
+.tour-nav-title,
+.tour-nav-badge,
+.tour-nav-actions button {
+    white-space: nowrap;
 }

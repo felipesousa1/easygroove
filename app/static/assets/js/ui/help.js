@@ -1,6 +1,11 @@
 import { INSTRUMENT_PRESETS, STROKE_DEFINITIONS } from '../core/constants.js';
 import { isStudyMode, isTouchOnly } from '../core/mode.js';
 import { showToast } from './toast.js';
+import { makeRect, layoutCards, drawConnector } from './tourLayout.js';
+
+// Cada balão tem o texto do modo edição; `study` troca o que muda no modo estudo e `touch` o que muda no celular
+// (que está sempre em estudo). Ao mudar um recurso da interface, revise o texto dele aqui.
+const isGuest = () => Boolean(document.getElementById("menu-opt-library")?.hidden);
 
 const TOUR_SLIDES = [
     // SLIDE 1: CABEÇALHO PRINCIPAL
@@ -11,49 +16,58 @@ const TOUR_SLIDES = [
             {
                 selector: "#btn-main-menu",
                 title: "Menu Principal",
-                text: "Crie um novo arranjo, abra sua biblioteca, importe e exporte arquivos e ajuste as opções do editor.",
-                tip: "Cada opção do menu mostra o seu atalho ao lado do nome.",
-                study: { text: "Abra sua biblioteca, importe e exporte arquivos e ajuste as opções de reprodução.", tip: null }
+                text: () => `Novo arranjo${isGuest() ? "" : ", biblioteca"}, importar e exportar, Auto-Scroll, barra flutuante, som dos toques e ajuda.`,
+                tip: "Cada opção mostra o seu atalho ao lado do nome.",
+                study: { text: () => `${isGuest() ? "Exporte o arranjo" : "Abra sua biblioteca, exporte o arranjo"}, ligue o Auto-Scroll (a tela acompanha a música) e abra a ajuda.` },
+                touch: { text: () => `${isGuest() ? "" : "Abra sua biblioteca. "}Importe ou exporte um arranjo, ligue o Auto-Scroll (a tela acompanha a música) e abra a ajuda.`, tip: null }
             },
             {
                 selector: "#title-display",
                 title: "Título do Arranjo",
-                text: "Dê um nome ao seu arranjo. Dê um duplo clique no título para renomear.",
+                text: "Dê um duplo clique no título para renomear.",
                 tip: "Atalho: Shift + R.",
                 study: { text: "Nome do arranjo que você está estudando.", tip: null }
             },
             {
                 selector: ".header-center",
-                title: "Reprodução e Metrônomo",
-                text: "Toque, pause e pare o arranjo, ative o loop e ajuste o metrônomo. A setinha ao lado do loop abre as opções do trecho repetido: modo livre e zerar loop.",
-                tip: "Atalhos: P (play), S (stop), L (loop) e Shift + L (zerar loop)."
+                title: "Reprodução",
+                text: "Tocar, pausar e parar; loop (na setinha: modo livre e zerar); metrônomo com volume próprio; e andamento de 40 a 200 BPM.",
+                tip: "Atalhos: P (play), S (stop), L (loop) e Shift + L (zerar loop).",
+                touch: { tip: null }
             },
             {
                 selector: "#btn-mode-toggle",
                 title: "Edição e Estudo",
-                text: "No modo edição você escreve a partitura. No modo estudo ela fica travada: você só toca, usa loop, metrônomo e BPM, e ajusta volume, solo e ocultar de cada instrumento.",
-                tip: "Atalho: Shift + D."
+                text: "Alterna entre escrever a partitura e estudá-la travada, sem risco de alterar notas por engano.",
+                tip: "Atalho: Shift + D.",
+                study: { text: "A partitura está travada para estudo. Clique aqui para voltar a editar." }
             },
             {
                 selector: "#btn-save-project, #btn-export-popover",
-                title: "Salvar e Exportar",
-                text: "Salve o arranjo na sua conta ou exporte em áudio (.wav) ou arquivo (.json).",
-                tip: "Atalhos: Ctrl + S (salvar) e Shift + E (exportar).",
-                study: { title: "Exportar", text: "Exporte o arranjo em áudio (.wav) ou arquivo (.json).", tip: "Atalho: Shift + E." }
+                title: "Exportar e Salvar",
+                text: () => `Exporte em áudio (.wav) ou arquivo (.json)${isGuest() ? ". Para salvar na biblioteca, faça login." : " e salve o arranjo na sua biblioteca."}`,
+                tip: "Atalhos: Shift + E (exportar) e Ctrl + S (salvar).",
+                touch: { title: "Exportar", text: "Exporte o arranjo em áudio (.wav) ou arquivo (.json).", tip: null }
             }
         ]
     },
 
-    // SLIDE 2: TOOLBAR
+    // SLIDE 2: BARRA FLUTUANTE E AJUDA
     {
-        title: "2. Barra de Ferramentas",
-        navPosition: "top", // Move a barra de navegação para o topo, já que a toolbar fica embaixo
+        title: "2. Ferramentas e Ajuda",
+        navPosition: "top", // Move a barra de navegação para o topo, já que a barra de ferramentas fica embaixo
         targets: [
             {
                 selector: ".floating-editor-bar",
                 title: "Instrumento, Toques e Histórico",
-                text: "Escolha o instrumento ativo e o tipo de toque (centro, abafado, aro, rimshot...). Use desfazer e refazer para voltar atrás em qualquer edição.",
-                tip: "Teclas 1 a 9 trocam o toque, 0 apaga a nota. Ctrl + Z desfaz e Ctrl + Y refaz."
+                text: "Escolha o instrumento e o toque que vai escrever (o ✕ apaga). As setas desfazem e refazem.",
+                tip: "Teclas 1 a 9 escolhem o toque e 0 apaga. Ctrl + Z desfaz, Ctrl + Y refaz."
+            },
+            {
+                selector: ".floating-help-btn",
+                title: "Ajuda",
+                text: "Reabra este tour e consulte o mapa de toques de cada instrumento, os atalhos e o contato.",
+                tip: "Atalho: Shift + H."
             }
         ]
     },
@@ -66,38 +80,62 @@ const TOUR_SLIDES = [
             {
                 selector: "#instruments-sidebar-list",
                 title: "Instrumentos",
-                text: "Cada card controla uma linha: volume, mudo, ocultar, duplicar e renomear. Arraste um card para reordenar as linhas.",
-                tip: "Clique no valor do volume para digitar a porcentagem.",
-                study: { text: "Cada card controla uma linha: ajuste o volume, deixe em solo ou oculte o instrumento.", touchText: "Cada card controla uma linha: arraste a barra para ajustar o volume e toque no instrumento para ocultá-lo.", tip: null }
+                text: "Em cada linha: ocultar, solo (S), volume, duplicar, limpar e excluir. Arraste o card para reordenar; “+ Instrumento” cria outra linha.",
+                tip: "Duplo clique no nome renomeia o instrumento.",
+                study: { text: "Em cada linha: ocultar, solo (S) e volume (ícone do alto-falante), para ouvir só o que quer estudar.", tip: null },
+                touch: { text: "Arraste a barra para ajustar o volume. Toque no instrumento para ocultá-lo ou exibi-lo." }
             },
             {
-                selector: "#measures-track, .playhead-lane",
-                title: "Compassos e Playhead",
-                text: "Veja a numeração e a métrica de cada compasso, crie ritornelos e abra o menu do compasso. Clique ou arraste a cabeça do playhead abaixo deles para mover o ponto de reprodução.",
-                tip: "Shift + N adiciona um compasso ao final.",
-                study: { text: "Veja a numeração, a métrica e os ritornelos. Clique ou arraste a cabeça do playhead abaixo dos compassos para mover o ponto de reprodução.", touchText: "Veja a numeração, a métrica e os ritornelos. Toque ou arraste a cabeça do playhead abaixo dos compassos para mover o ponto de reprodução.", tip: null }
+                selector: ".measure-header",
+                first: true,
+                title: "Compassos",
+                text: "Clique na fórmula para mudar a métrica; ⟳ cria um ritornelo (ajuste com − e + ou arraste as pontas); ⋮ copia, move, insere, limpa ou exclui.",
+                tip: "“+ Compasso”, no fim da partitura, ou Shift + N adiciona outro.",
+                study: { text: "Número e métrica de cada compasso. Os ritornelos aparecem acima, com o total de repetições.", tip: null }
+            },
+            {
+                selector: ".playhead-lane",
+                title: "Posição da Música",
+                text: "Clique ou arraste nesta faixa para escolher de onde tocar.",
+                study: { tip: null },
+                touch: { text: "Toque ou arraste nesta faixa para escolher de onde tocar. Na partitura, use dois dedos para aproximar ou afastar." }
             }
         ]
     },
 
-    // SLIDE 4: GRADE INTERNA DE EDIÇÃO
+    // SLIDE 4: ESCRITA E SELEÇÃO
     {
-        title: "4. Edição das Notas",
+        title: "4. Escrevendo a Partitura",
         editOnly: true,
         navPosition: "bottom",
         targets: [
             {
                 selector: "#score-grid",
-                title: "Escrevendo e Selecionando",
-                text: "Clique ou arraste sobre as notas para desenhar com o toque escolhido. Arraste em uma área vazia para selecionar vários compassos.",
-                tip: "Ctrl + C copia, Ctrl + X recorta, Ctrl + V cola e Del limpa a seleção."
+                title: "Escrever e Selecionar",
+                text: "Clique ou arraste sobre a faixa cinza para escrever; repetir o mesmo toque apaga. Arraste a partir de uma área livre para selecionar compassos.",
+                tip: "Ctrl + C, X e V copiam, recortam e colam; Del limpa. Só cola onde os toques e os tempos são compatíveis."
+            }
+        ]
+    },
+
+    // SLIDE 5: DETALHES DE CADA TEMPO
+    {
+        title: "5. Detalhes do Tempo",
+        editOnly: true,
+        navPosition: "bottom",
+        targets: [
+            {
+                selector: ".beat-beams",
+                first: true,
+                title: "Subdivisão",
+                text: "Clique nas traves para dividir o tempo em 2, 3, 4, 6 ou 8 notas."
             },
             {
-                selector: ".beat-group",
+                selector: ".sticking-bar",
                 first: true,
-                title: "Subdivisão do Tempo",
-                text: "Clique nas traves acima de um tempo para mudar a sua subdivisão (2, 3, 4, 6 ou 8 notas).",
-                tip: "A métrica de cada compasso pode ser alterada no seu menu."
+                title: "Manulação",
+                text: "Abaixo de cada toque, clique para marcar a mão: D (direita), E (esquerda) ou vazio.",
+                tip: "Disponível em surdos, caixa, agogô e timbal."
             }
         ]
     }
@@ -109,10 +147,6 @@ function showTip(tip) {
     return !(isTouchOnly() && /atalho|tecla|ctrl|shift|\bdel\b/i.test(tip));
 }
 
-const TOUR_MARGIN = 16; // distância mínima das bordas da tela
-const TOUR_GAP = 18; // distância mínima entre o destaque e o balão
-const TOUR_SAMPLE_STEP = 30; // passo da busca de posições para os balões
-
 let currentSlideIndex = 0;
 
 // Em telas pequenas não cabem vários balões ao mesmo tempo: cada destaque vira o seu próprio passo
@@ -122,11 +156,10 @@ function getSlides() {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
     });
-    // No estudo os textos falam só do que dá para fazer sem editar
+    // Os textos acompanham o modo (e o aparelho), para falar só do que dá para fazer ali
     const adapt = (target) => {
-        if (!isStudyMode() || !target.study) return target;
-        const merged = { ...target, ...target.study };
-        if (isTouchOnly() && target.study.touchText) merged.text = target.study.touchText;
+        const merged = { ...target, ...(isStudyMode() ? target.study : {}), ...(isTouchOnly() ? target.touch : {}) };
+        if (typeof merged.text === "function") merged.text = merged.text();
         return merged;
     };
     const available = TOUR_SLIDES
@@ -134,7 +167,7 @@ function getSlides() {
         .map(slide => ({ ...slide, targets: slide.targets.filter(isVisible).map(adapt) }))
         .filter(slide => slide.targets.length > 0);
 
-    const compact = window.innerWidth < 700 || window.innerHeight < 500;
+    const compact = window.innerWidth < 900 || window.innerHeight < 560;
     if (!compact) return available;
     return available.flatMap(slide => slide.targets.map(target => ({ ...slide, targets: [target] })));
 }
@@ -246,6 +279,9 @@ export function handleHelpQueryParams() {
 
 function startTour() {
     currentSlideIndex = 0;
+    // Os destaques são medidos na tela: volta a partitura ao começo para tudo estar à vista
+    document.querySelector(".score-viewport")?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     const tourOverlay = document.getElementById("tour-overlay");
     if (tourOverlay) {
         tourOverlay.classList.add("active");
@@ -277,21 +313,11 @@ function renderSlide() {
     btnPrev.style.display = currentSlideIndex === 0 ? "none" : "inline-block";
     btnNext.textContent = currentSlideIndex === slides.length - 1 ? "Concluir" : "Próximo";
 
-    if (navBar) {
-        if (slide.navPosition === "top") {
-            navBar.style.bottom = "auto";
-            navBar.style.top = "20px";
-        } else {
-            navBar.style.top = "auto";
-            navBar.style.bottom = "20px";
-        }
-    }
-
     const svgNS = "http://www.w3.org/2000/svg";
     const viewW = window.innerWidth;
     const viewH = window.innerHeight;
 
-    // 1) Calcula e desenha os destaques de todos os alvos do slide
+    // 1) Mede os alvos do slide
     const entries = [];
     slide.targets.forEach(target => {
         let els = Array.from(document.querySelectorAll(target.selector)).filter(el => {
@@ -302,21 +328,86 @@ function renderSlide() {
         if (els.length === 0) return;
 
         // Caixa que engloba todos os elementos do alvo, recortada para caber na tela
-        let box = els.map(el => el.getBoundingClientRect()).reduce((acc, r) => ({
+        const box = els.map(el => el.getBoundingClientRect()).reduce((acc, r) => ({
             left: Math.min(acc.left, r.left),
             top: Math.min(acc.top, r.top),
             right: Math.max(acc.right, r.right),
             bottom: Math.max(acc.bottom, r.bottom)
         }));
 
-        const padding = 6;
+        const padding = 5;
         const highlight = makeRect(
-            Math.max(0, box.left - padding),
-            Math.max(0, box.top - padding),
-            Math.min(viewW, box.right + padding),
-            Math.min(viewH, box.bottom + padding)
+            Math.max(2, box.left - padding),
+            Math.max(2, box.top - padding),
+            Math.min(viewW - 2, box.right + padding),
+            Math.min(viewH - 2, box.bottom + padding)
         );
+        if (highlight.width <= 0 || highlight.height <= 0) return;
 
+        const card = document.createElement("div");
+        card.className = "tour-tooltip-card";
+        card.innerHTML = `
+            <span class="tour-tooltip-title">${target.title}</span>
+            <div class="tour-tooltip-text">${target.text}</div>
+            ${showTip(target.tip) ? `<div class="tour-tooltip-tip"><strong>💡 Dica:</strong> ${target.tip}</div>` : ''}
+        `;
+        card.style.visibility = "hidden";
+        tooltipsContainer.appendChild(card);
+
+        entries.push({ highlight, card });
+    });
+
+    // 2) Barra de navegação: no lado preferido do slide, a menos que lá ela cubra mais os destaques
+    let nav = makeRect(0, 0, 0, 0);
+    if (navBar) {
+        const place = (position) => {
+            navBar.style.top = position === "top" ? "12px" : "auto";
+            navBar.style.bottom = position === "top" ? "auto" : "12px";
+            const r = navBar.getBoundingClientRect();
+            return makeRect(r.left - 8, r.top - 8, r.right + 8, r.bottom + 8);
+        };
+        const covered = (r) => entries.filter(({ highlight: h }) =>
+            h.left < r.right && h.right > r.left && h.top < r.bottom && h.bottom > r.top && h.height < viewH * 0.35).length;
+        const preferred = slide.navPosition === "top" ? "top" : "bottom";
+        const other = preferred === "top" ? "bottom" : "top";
+        const scorePreferred = covered(place(preferred));
+        nav = covered(place(other)) < scorePreferred ? place(other) : place(preferred);
+    }
+
+    // 3) Alvos grandes (a grade, a lista de instrumentos) são destacados só em parte, para sobrar lugar ao balão
+    const navOnBottom = nav.top > viewH / 2;
+    entries.forEach(entry => {
+        const h = entry.highlight;
+        let bottom = h.bottom;
+        if (navOnBottom && h.top < nav.top - 40) bottom = Math.min(bottom, nav.top - 4);
+        if (h.height > viewH * 0.35 && h.width > viewW * 0.5) {
+            const room = (navOnBottom ? nav.top : viewH) - h.top - entry.card.offsetHeight - 44;
+            bottom = Math.min(bottom, h.top + Math.max(60, Math.min(room, viewH * 0.36)));
+        }
+        let right = h.right;
+        // Telas baixas: se um alvo largo não deixa lugar nem acima nem abaixo, destaca menos largura e o balão vai ao lado
+        const needed = entry.card.offsetHeight + 40;
+        const roomBelow = (navOnBottom ? nav.top : viewH) - bottom;
+        const roomAbove = h.top - (navOnBottom ? 0 : nav.bottom);
+        if (h.width > viewW * 0.6 && roomBelow < needed && roomAbove < needed) {
+            right = Math.min(right, Math.max(h.left + 80, viewW - entry.card.offsetWidth - 42));
+        }
+        entry.highlight = makeRect(h.left, h.top, right, bottom);
+    });
+
+    // Destaques vizinhos (ex.: cabeçalho do compasso e faixa do playhead) não se sobrepõem pela folga: dividem ao meio
+    entries.forEach(upper => entries.forEach(lower => {
+        const u = upper.highlight;
+        const l = lower.highlight;
+        const overlap = u.bottom - l.top;
+        if (u.top < l.top && overlap > 0 && overlap <= 14 && u.left < l.right && u.right > l.left) {
+            const middle = l.top + overlap / 2;
+            upper.highlight = makeRect(u.left, u.top, u.right, middle - 1);
+            lower.highlight = makeRect(l.left, middle + 1, l.right, l.bottom);
+        }
+    }));
+
+    entries.forEach(({ highlight }) => {
         const hole = document.createElementNS(svgNS, "rect");
         hole.setAttribute("x", highlight.left);
         hole.setAttribute("y", highlight.top);
@@ -331,199 +422,18 @@ function renderSlide() {
         stroke.setAttribute("stroke", "#ffffff");
         stroke.setAttribute("stroke-width", "2");
         strokeBoxes.appendChild(stroke);
-
-        entries.push({ target, highlight });
     });
 
-    // 2) Posiciona os balões sem sobrepor destaques, barra de navegação ou outros balões
-    const obstacles = entries.map(e => e.highlight);
-    if (navBar) {
-        const nav = navBar.getBoundingClientRect();
-        obstacles.push(makeRect(nav.left - 12, nav.top - 12, nav.right + 12, nav.bottom + 12));
-    }
-    const placedCards = [];
-
-    entries.forEach(({ target, highlight }) => {
-        const card = document.createElement("div");
-        card.className = "tour-tooltip-card";
-        card.innerHTML = `
-            <span class="tour-tooltip-title">${target.title}</span>
-            <div class="tour-tooltip-text">${target.text}</div>
-            ${showTip(target.tip) ? `<div class="tour-tooltip-tip"><strong>💡 Dica:</strong> ${target.tip}</div>` : ''}
-        `;
-        card.style.visibility = "hidden";
-        tooltipsContainer.appendChild(card);
-
-        const placement = findCardPlacement(card.offsetWidth, card.offsetHeight, highlight, obstacles, placedCards, viewW, viewH);
-        card.style.left = `${placement.rect.left}px`;
-        card.style.top = `${placement.rect.top}px`;
+    // 4) Posiciona os balões e liga cada um ao seu destaque
+    if (entries.length === 0) return;
+    const sizes = entries.map(({ card }) => ({ w: card.offsetWidth, h: card.offsetHeight }));
+    layoutCards(sizes, entries.map(e => e.highlight), nav, viewW, viewH).forEach(({ rect, line }, i) => {
+        const { card } = entries[i];
+        card.style.left = `${rect.left}px`;
+        card.style.top = `${rect.top}px`;
         card.style.visibility = "visible";
-
-        placedCards.push(placement.rect);
-        drawConnector(svgNS, strokeBoxes, placement.rect, highlight);
+        drawConnector(strokeBoxes, line);
     });
-}
-
-function makeRect(left, top, right, bottom) {
-    return { left, top, right, bottom, width: right - left, height: bottom - top };
-}
-
-function rectsOverlap(a, b) {
-    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-}
-
-function overlapArea(a, b) {
-    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-    const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-    return w > 0 && h > 0 ? w * h : 0;
-}
-
-function clamp(value, min, max) {
-    return Math.min(Math.max(value, min), Math.max(min, max));
-}
-
-// Escolhe a melhor posição para o balão: ao redor do destaque (ou dentro dele, se for enorme),
-// sem sobreposição e o mais próximo possível do centro da tela
-function findCardPlacement(w, h, target, obstacles, placedCards, viewW, viewH) {
-    const centerX = viewW / 2;
-    const centerY = viewH / 2;
-    const minOverlap = Math.min(60, target.width, target.height);
-    const bounds = makeRect(TOUR_MARGIN, TOUR_MARGIN, viewW - TOUR_MARGIN, viewH - TOUR_MARGIN);
-    const candidates = [];
-
-    const addCandidate = (left, top, kind, gap) => {
-        candidates.push({ rect: makeRect(left, top, left + w, top + h), kind, gap });
-    };
-
-    // Valores de min a max em passos fixos, mais o valor mais próximo do alvo ideal.
-    // Se o alvo está colado na borda da tela e o intervalo ideal fica vazio, usa o ideal limitado à tela.
-    const sample = (min, max, ideal, lo = -Infinity, hi = Infinity) => {
-        if (min > max) return [clamp(ideal, lo, hi)];
-        const values = [clamp(ideal, min, max)];
-        for (let v = min; v <= max; v += TOUR_SAMPLE_STEP) values.push(v);
-        return values;
-    };
-
-    // Ao redor do destaque, em várias distâncias e deslocamentos ao longo da borda
-    const xs = sample(
-        Math.max(bounds.left, target.left - w + minOverlap),
-        Math.min(bounds.right - w, target.right - minOverlap),
-        centerX - w / 2,
-        bounds.left,
-        bounds.right - w
-    );
-    const ys = sample(
-        Math.max(bounds.top, target.top - h + minOverlap),
-        Math.min(bounds.bottom - h, target.bottom - minOverlap),
-        centerY - h / 2,
-        bounds.top,
-        bounds.bottom - h
-    );
-
-    for (let gap = TOUR_GAP; gap <= Math.max(viewW, viewH); gap += TOUR_SAMPLE_STEP) {
-        const below = target.bottom + gap;
-        const above = target.top - gap - h;
-        const right = target.right + gap;
-        const left = target.left - gap - w;
-
-        if (below + h <= bounds.bottom) xs.forEach(x => addCandidate(x, below, "below", gap));
-        if (above >= bounds.top) xs.forEach(x => addCandidate(x, above, "above", gap));
-        if (right + w <= bounds.right) ys.forEach(y => addCandidate(right, y, "right", gap));
-        if (left >= bounds.left) ys.forEach(y => addCandidate(left, y, "left", gap));
-    }
-
-    // Destaques muito grandes: balão dentro deles, na parte visível
-    if (target.width > w + 40 && target.height > h + 40) {
-        const insideXs = sample(target.left + 20, target.right - w - 20, target.left + target.width / 2 - w / 2);
-        const insideYs = sample(target.top + 20, target.bottom - h - 20, target.top + target.height / 2 - h / 2);
-        insideXs.forEach(x => insideYs.forEach(y => {
-            if (x >= bounds.left && x + w <= bounds.right && y >= bounds.top && y + h <= bounds.bottom) {
-                addCandidate(x, y, "inside", 0);
-            }
-        }));
-    }
-
-    const others = obstacles.filter(o => o !== target);
-    const taken = [...others, ...placedCards];
-
-    let best = null;
-    candidates.forEach(c => {
-        // Fora dos limites após o ajuste, ou ainda encostado no próprio destaque (exceto "inside")
-        const overlapsTarget = c.kind !== "inside" && rectsOverlap(c.rect, target);
-        const overlap = taken.reduce((sum, o) => sum + overlapArea(c.rect, o), 0) + (overlapsTarget ? w * h : 0);
-
-        const cx = c.rect.left + w / 2;
-        const cy = c.rect.top + h / 2;
-        const distanceToCenter = Math.hypot(cx - centerX, cy - centerY);
-        let penalty = (c.kind === "inside" ? 80 : 0) + c.gap * 0.25;
-
-        // Evita que a linha de ligação atravesse outro balão já posicionado
-        const connector = c.kind === "inside" ? null : getConnector(c.rect, target);
-        if (connector) {
-            const [x1, y1] = connector.from;
-            const [x2, y2] = connector.to;
-            const line = makeRect(Math.min(x1, x2) - 1, Math.min(y1, y2) - 1, Math.max(x1, x2) + 1, Math.max(y1, y2) + 1);
-            if (placedCards.some(card => rectsOverlap(line, card))) penalty += 400;
-        }
-
-        // Qualquer sobreposição pesa muito mais que a distância ao centro
-        c.score = overlap * 1000 + distanceToCenter + penalty;
-        if (!best || c.score < best.score) best = c;
-    });
-
-    // Última rede de segurança (telas muito pequenas): balão no centro, sem quebrar o tour
-    if (!best) {
-        const left = clamp(centerX - w / 2, bounds.left, bounds.right - w);
-        const top = clamp(centerY - h / 2, bounds.top, bounds.bottom - h);
-        best = { rect: makeRect(left, top, left + w, top + h), kind: "inside", gap: 0 };
-    }
-
-    return best;
-}
-
-// Pontos da linha que liga o balão ao destaque (null quando estão encostados ou na diagonal)
-function getConnector(card, target) {
-    const overlapX = [Math.max(card.left, target.left), Math.min(card.right, target.right)];
-    const overlapY = [Math.max(card.top, target.top), Math.min(card.bottom, target.bottom)];
-    let from = null;
-    let to = null;
-
-    if (overlapX[0] < overlapX[1]) {
-        const x = (overlapX[0] + overlapX[1]) / 2;
-        if (card.top >= target.bottom) { from = [x, target.bottom]; to = [x, card.top]; }
-        else if (card.bottom <= target.top) { from = [x, target.top]; to = [x, card.bottom]; }
-    } else if (overlapY[0] < overlapY[1]) {
-        const y = (overlapY[0] + overlapY[1]) / 2;
-        if (card.left >= target.right) { from = [target.right, y]; to = [card.left, y]; }
-        else if (card.right <= target.left) { from = [target.left, y]; to = [card.right, y]; }
-    }
-
-    if (!from || Math.hypot(to[0] - from[0], to[1] - from[1]) < TOUR_GAP + 8) return null;
-    return { from, to };
-}
-
-// Linha ligando o balão ao destaque quando há distância entre eles
-function drawConnector(svgNS, container, card, target) {
-    const connector = getConnector(card, target);
-    if (!connector) return;
-    const { from, to } = connector;
-
-    const line = document.createElementNS(svgNS, "line");
-    line.setAttribute("x1", from[0]);
-    line.setAttribute("y1", from[1]);
-    line.setAttribute("x2", to[0]);
-    line.setAttribute("y2", to[1]);
-    line.setAttribute("stroke", "#ffffff");
-    line.setAttribute("stroke-width", "2");
-    line.setAttribute("stroke-dasharray", "4 4");
-    container.appendChild(line);
-
-    const dot = document.createElementNS(svgNS, "circle");
-    dot.setAttribute("cx", from[0]);
-    dot.setAttribute("cy", from[1]);
-    dot.setAttribute("r", "4");
-    dot.setAttribute("fill", "#ffffff");
-    container.appendChild(dot);
 }
 
 function nextSlide() {
