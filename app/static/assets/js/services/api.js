@@ -1,6 +1,6 @@
 import { scoreState, currentArrangementId, setCurrentArrangementId, setIsDirty } from '../core/state.js';
 import { historyManager } from '../core/history.js';
-import { hydrateEditorState } from '../core/scoreLogic.js';
+import { hydrateEditorState, withoutPreferences } from '../core/scoreLogic.js';
 import { showToast } from '../ui/toast.js';
 import { renderScore } from '../ui/renderScore.js';
 import { updateLoopBarVisuals } from '../ui/loop.js';
@@ -67,7 +67,7 @@ export async function saveCurrentArrangement() {
     isSaving = true;
     if (saveBtn) saveBtn.classList.add("is-saving");
 
-    const { loopState, strokeFeedback, ...scoreDataToSave } = scoreState;
+    const { loopState, ...scoreDataToSave } = withoutPreferences(scoreState);
 
     const payload = {
         name: scoreState.title || "Sem Título",

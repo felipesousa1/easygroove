@@ -2,10 +2,11 @@ import { scoreState, isInstrumentHidden } from '../core/state.js';
 import { TIME_SIGNATURES } from '../core/constants.js';
 import { showToast } from '../ui/toast.js';
 import { countBeats } from '../core/timeline.js';
+import { withoutPreferences } from '../core/scoreLogic.js';
 
 export function exportScoreToJSON() {
     try {
-        const { loopState, selectedSelection, strokeFeedback, ...cleanScoreData } = scoreState;
+        const { loopState, selectedSelection, ...cleanScoreData } = withoutPreferences(scoreState);
         const jsonString = JSON.stringify(cleanScoreData, null, 2);
         const blob = new Blob([jsonString], { type: "application/json" });
         const url = URL.createObjectURL(blob);

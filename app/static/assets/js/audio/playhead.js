@@ -50,7 +50,7 @@ export function updatePlayheadPosition() {
     }
 
     // Lógica de auto-scroll da viewport
-    if (scoreState.autoScrollEnabled && window.audioEngine?.isPlaying) {
+    if (scoreState.autoScroll && window.audioEngine?.isPlaying) {
         const viewport = document.querySelector(".score-viewport");
         if (viewport) {
             const viewportWidth = viewport.clientWidth;
@@ -94,7 +94,7 @@ export function stopPlayheadAnimation() {
     const totalX = updatePlayheadPosition();
 
     // Com auto-scroll, volta a viewport para o início da partitura (ou do loop)
-    if (scoreState.autoScrollEnabled && totalX !== undefined) {
+    if (scoreState.autoScroll && totalX !== undefined) {
         const viewport = document.querySelector(".score-viewport");
         if (viewport) viewport.scrollLeft = Math.max(0, totalX * getZoomRatio() - 50);
     }

@@ -384,19 +384,19 @@ export function setupMainMenuEvents() {
     const autoScrollIcon = document.getElementById("autoscroll-status-icon");
 
     if (autoScrollIcon) {
-        autoScrollIcon.textContent = scoreState.autoScrollEnabled ? "✓" : "";
+        autoScrollIcon.textContent = scoreState.autoScroll ? "✓" : "";
     }
 
     if (btnAutoScroll) {
         btnAutoScroll.addEventListener("click", () => {
-            scoreState.autoScrollEnabled = !scoreState.autoScrollEnabled;
-            localStorage.setItem("easygroove_autoscroll", JSON.stringify(scoreState.autoScrollEnabled));
+            scoreState.autoScroll = !scoreState.autoScroll;
+            localStorage.setItem("easygroove_autoscroll", JSON.stringify(scoreState.autoScroll));
 
             if (autoScrollIcon) {
-                autoScrollIcon.textContent = scoreState.autoScrollEnabled ? "✓" : "";
+                autoScrollIcon.textContent = scoreState.autoScroll ? "✓" : "";
             }
             if (typeof showToast === "function") {
-                showToast(`Auto-Scroll ${scoreState.autoScrollEnabled ? 'ativado' : 'desativado'}`);
+                showToast(`Auto-Scroll ${scoreState.autoScroll ? 'ativado' : 'desativado'}`);
             }
         });
     }
@@ -418,19 +418,19 @@ export function setupMainMenuEvents() {
     const floatingBar = document.querySelector(".floating-editor-bar");
 
     if (btnToggleToolbar && floatingBar) {
-        let isToolbarVisible = true;
+        const showToolbarState = () => {
+            floatingBar.classList.toggle("hidden-bar", !scoreState.toolbarVisible);
+            if (toolbarStatusIcon) toolbarStatusIcon.textContent = scoreState.toolbarVisible ? "✓" : "";
+        };
+        showToolbarState(); // preferência salva
 
         btnToggleToolbar.addEventListener("click", () => {
-            isToolbarVisible = !isToolbarVisible;
+            scoreState.toolbarVisible = !scoreState.toolbarVisible;
             localStorage.setItem("easygroove_toolbar", JSON.stringify(scoreState.toolbarVisible));
-
-            floatingBar.classList.toggle("hidden-bar", !isToolbarVisible);
-            if (toolbarStatusIcon) {
-                toolbarStatusIcon.textContent = isToolbarVisible ? "✓" : "";
-            }
+            showToolbarState();
 
             if (typeof showToast === "function") {
-                showToast(`Barra de ferramentas ${isToolbarVisible ? 'exibida' : 'ocultada'}`);
+                showToast(`Barra de ferramentas ${scoreState.toolbarVisible ? 'exibida' : 'ocultada'}`);
             }
         });
     }

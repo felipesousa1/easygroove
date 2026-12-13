@@ -148,6 +148,13 @@ export function upgradeLegacyNotes(instruments) {
     });
 }
 
+// Preferências de quem usa o editor (guardadas no navegador): não fazem parte do arranjo. Arranjos e JSONs antigos
+// ainda as trazem, por isso são retiradas também na abertura. autoScrollEnabled é o nome antigo de autoScroll.
+export function withoutPreferences(data) {
+    const { autoScroll, autoScrollEnabled, strokeFeedback, toolbarVisible, ...score } = data;
+    return score;
+}
+
 // Aplica um arranjo salvo ou importado ao estado do editor
 export function hydrateEditorState(state, data) {
     // Campos ausentes recebem o padrão: nada pode sobrar do arranjo que estava na tela
@@ -158,7 +165,7 @@ export function hydrateEditorState(state, data) {
         measuresCount: 1,
         measuresConfig: [],
         repeats: [],
-    }, data);
+    }, withoutPreferences(data));
     state.selectedSelection = [];
     upgradeLegacyNotes(state.instruments);
     state.bpm = clampBpm(state.bpm);
@@ -189,7 +196,7 @@ export function hydratePlayerState(state, data) {
         measuresCount: 1,
         measuresConfig: [],
         repeats: [],
-    }, data);
+    }, withoutPreferences(data));
     upgradeLegacyNotes(state.instruments);
     state.bpm = clampBpm(state.bpm, 90);
 

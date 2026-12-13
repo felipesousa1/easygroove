@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-    hydrateEditorState, hydratePlayerState, refreshInstrumentStrokes, getMeasureSignature, upgradeLegacyNotes,
+    hydrateEditorState, hydratePlayerState, refreshInstrumentStrokes, getMeasureSignature, upgradeLegacyNotes, withoutPreferences,
 } from "../../app/static/assets/js/core/scoreLogic.js";
 import { INSTRUMENT_PRESETS, STROKE_DEFINITIONS, sanitizeStrokes } from "../../app/static/assets/js/core/constants.js";
 import { buildPlaybackSequence } from "../../app/static/assets/js/core/timeline.js";
@@ -113,4 +113,18 @@ test("no editor, nada é herdado do arranjo que estava na tela", () => {
     assert.deepEqual(estado.measuresConfig, [{ timeSignature: "4/4" }]);
     assert.equal(estado.loopState.active, false);
     assert.equal(estado.loopState.empty, true);
+});
+
+const escolhas = { autoScroll: true, strokeFeedback: false, toolbarVisible: false };
+const doArranjo = { autoScroll: false, autoScrollEnabled: false, strokeFeedback: true, toolbarVisible: true };
+
+for (const [onde, abrir] of [["no editor", hydrateEditorState], ["na biblioteca", hydratePlayerState]]) {
+    test(`abrir um arranjo ${onde} não troca as preferências de quem usa`, () => {
+        const estado = abrir(partitura(["4/4"], { ...escolhas }), { ...doArranjo });
+        assert.deepEqual([estado.autoScroll, estado.strokeFeedback, estado.toolbarVisible], [true, false, false]);
+    });
+}
+
+test("as preferências não vão para o arranjo salvo ou exportado", () => {
+    assert.deepEqual(withoutPreferences({ title: "Samba", ...doArranjo }), { title: "Samba" });
 });
