@@ -77,7 +77,7 @@ Contribuições são bem-vindas: relatos de erros, sugestões de toques e instru
 
 ## Licença
 
-Distribuído sob a [Licença MIT](LICENSE). Você pode usar, estudar, modificar e redistribuir o código, inclusive para fins comerciais, desde que mantenha o aviso de copyright e o texto da licença.
+Distribuído sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). Você pode usar, estudar, modificar e redistribuir o código, inclusive para fins comerciais, desde que as versões modificadas também sejam distribuídas sob a AGPL-3.0, com o código-fonte disponível. Isso vale também para quem oferecer uma versão modificada como serviço na web: os usuários desse serviço devem ter acesso ao código-fonte correspondente.
 
 As amostras de áudio em `app/static/assets/strokes/` foram gravadas pelo autor e são distribuídas sob a mesma licença.
 
@@ -94,6 +94,7 @@ O EasyGroove utiliza as seguintes bibliotecas de código aberto, cada uma sob su
 | [Jinja2](https://jinja.palletsprojects.com/) | Templates do servidor | BSD 3-Clause |
 | [PyJWT](https://pyjwt.readthedocs.io/) | Tokens de autenticação | MIT |
 | [bcrypt](https://github.com/pyca/bcrypt) | Hash de senhas | Apache 2.0 |
+| [psycopg](https://www.psycopg.org/) | Conexão com o PostgreSQL | LGPL-3.0 |
 
 ## Autor
 

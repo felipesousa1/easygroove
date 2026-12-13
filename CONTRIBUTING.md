@@ -1,6 +1,6 @@
 # Como contribuir com o EasyGroove
 
-Obrigado pelo interesse em contribuir! O EasyGroove é software livre (Licença MIT) e aceita contribuições de músicos, arranjadores e desenvolvedores.
+Obrigado pelo interesse em contribuir! O EasyGroove é software livre (licença AGPL-3.0) e aceita contribuições de músicos, arranjadores e desenvolvedores.
 
 ## Formas de contribuir
 
@@ -47,4 +47,4 @@ O frontend não tem etapa de build: os arquivos em `app/static/assets/js/` são 
 
 ## Licença das contribuições
 
-Ao enviar uma contribuição, você concorda que ela será distribuída sob a mesma [Licença MIT](LICENSE) do projeto.
+Ao enviar uma contribuição, você concorda que ela será distribuída sob a mesma [licença AGPL-3.0](LICENSE) do projeto.
