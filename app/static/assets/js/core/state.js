@@ -1,4 +1,5 @@
-import { TIME_SIGNATURES, INSTRUMENT_PRESETS } from './constants.js';
+import { INSTRUMENT_PRESETS } from './constants.js';
+import { createEmptyMeasureForSig as buildEmptyMeasure } from './scoreLogic.js';
 
 export let currentArrangementId = null;
 export function setCurrentArrangementId(id) { currentArrangementId = id; }
@@ -129,15 +130,7 @@ export const scoreState = {
 
 // Retorna a estrutura de compasso em Objetos de Tempo
 export function createEmptyMeasureForSig(timeSigKey = scoreState.timeSignature) {
-    const config = TIME_SIGNATURES[timeSigKey] || TIME_SIGNATURES["4/4"];
-    const measureData = [];
-    for (let b = 0; b < config.beats; b++) {
-        measureData.push({
-            subdivisions: config.subdivisions,
-            notes: new Array(config.subdivisions).fill(null)
-        });
-    }
-    return measureData;
+    return buildEmptyMeasure(timeSigKey);
 }
 
 // Manter essa função para retrocompatibilidade com o estado padrão "4/4"

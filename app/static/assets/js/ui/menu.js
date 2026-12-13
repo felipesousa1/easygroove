@@ -5,19 +5,10 @@ import { TIME_SIGNATURES } from '../core/constants.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 import { keepInViewport } from './placement.js';
+import { createEmptyMeasureForSig } from '../core/scoreLogic.js';
 import { copyFullColumnMeasure, pasteFullColumnMeasure } from '../interaction/clipboard.js';
 
-export function createEmptyMeasureForSig(timeSigKey) {
-    const config = TIME_SIGNATURES[timeSigKey] || TIME_SIGNATURES["4/4"];
-    const measureData = [];
-    for (let b = 0; b < config.beats; b++) {
-        measureData.push({
-            subdivisions: config.subdivisions,
-            notes: new Array(config.subdivisions).fill(null)
-        });
-    }
-    return measureData;
-}
+export { createEmptyMeasureForSig };
 
 export function setupMeasureMenuEvents() {
     const measuresTrack = document.getElementById("measures-track");

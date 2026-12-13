@@ -45,6 +45,24 @@ Plataforma web de código aberto para escrita, reprodução e organização de p
    - Editor de partituras: `http://localhost:8000/app` (ou `/app?id=<id do arranjo>`)
    - Biblioteca: `http://localhost:8000/biblioteca`
 
+## Testes
+
+Rode a partir da raiz do repositório.
+
+**Backend (pytest)**, com banco SQLite em memória (o `easygroove.db` não é tocado e nenhum e-mail é enviado):
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+pytest
+pytest --cov=app --cov-report=term-missing   # com relatório de cobertura
+```
+
+**Lógica do editor (Node 22.12+)**, com o executor nativo, sem instalar pacotes:
+```bash
+node --test tests/js/
+```
+
+Testes marcados como `xfail` (pytest) ou `TODO` (Node) descrevem defeitos conhecidos e não reprovam a execução.
+
 ## Banco de Dados
 
 Sem configuração, o app usa SQLite (`easygroove.db`, criado na raiz na primeira inicialização). Com `DATABASE_URL` definida, usa o Postgres indicado. As tabelas são criadas automaticamente (SQLModel, sem migrations). Para popular dados de exemplo: `python seed.py`.

@@ -1,6 +1,6 @@
 import { scoreState, currentArrangementId, setCurrentArrangementId, setIsDirty } from '../core/state.js';
 import { historyManager } from '../core/history.js';
-import { clampBpm } from '../core/constants.js';
+import { hydrateEditorState } from '../core/scoreLogic.js';
 import { showToast } from '../ui/toast.js';
 import { renderScore } from '../ui/renderScore.js';
 import { updateLoopBarVisuals } from '../ui/loop.js';
@@ -167,17 +167,7 @@ export async function loadArrangementFromURL() {
         if (arrangement && arrangement.score_data) {
             setCurrentArrangementId(arrangement.id);
 
-            Object.assign(scoreState, arrangement.score_data);
-            scoreState.bpm = clampBpm(scoreState.bpm);
-            scoreState.loopState = {
-                active: false,
-                mode: scoreState.loopState?.mode || "measures",
-                empty: true, // abre zerado: o loop só passa a valer depois que o usuário o define
-                startMeasure: 0,
-                endMeasure: Math.min(1, scoreState.measuresCount),
-                startUnit: 0,
-                endUnit: 0
-            };
+            hydrateEditorState(scoreState, arrangement.score_data);
 
             const btnLoop = document.getElementById("btn-loop");
             if (btnLoop) btnLoop.classList.remove("active");

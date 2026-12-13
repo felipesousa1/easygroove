@@ -2,7 +2,8 @@
 // Reaproveita o motor de áudio do editor. Tone.js e o motor são pré-carregados quando a página fica
 // ociosa (ou ao passar o mouse no play), e o JSON do arranjo é pré-buscado, para o clique ser imediato.
 import { scoreState, isInstrumentHidden } from '../core/state.js';
-import { TIME_SIGNATURES, clampBpm } from '../core/constants.js';
+import { TIME_SIGNATURES } from '../core/constants.js';
+import { hydratePlayerState } from '../core/scoreLogic.js';
 
 const TONE_URL = "https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js";
 const LOAD_TIMEOUT_MS = 10000;
@@ -113,19 +114,7 @@ function stopPlayback() {
 
 // Carrega o arranjo no estado usado pelo motor de áudio (sem herdar dados do anterior)
 function applyArrangement(data) {
-    Object.assign(scoreState, {
-        bpm: 90,
-        timeSignature: "4/4",
-        measuresCount: 1,
-        measuresConfig: [],
-        repeats: [],
-    }, data);
-    scoreState.bpm = clampBpm(scoreState.bpm, 90);
-
-    scoreState.loopState = {
-        active: false, mode: "measures", empty: true,
-        startMeasure: 0, endMeasure: Math.min(1, scoreState.measuresCount), startUnit: 0, endUnit: 0,
-    };
+    hydratePlayerState(scoreState, data);
 }
 
 // Há alguma nota em instrumento audível (não oculto e com volume)? Evita "tocar" em silêncio sem explicar

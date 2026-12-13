@@ -2,6 +2,10 @@
 
 import { scoreState, isInstrumentHidden } from '../core/state.js';
 import { TIME_SIGNATURES } from '../core/constants.js';
+import {
+    buildPlaybackSequence, buildSequenceTimeline, computeLoopTickLimits, findTickForPosition,
+    sequenceTotalTicks, subdivisionTick
+} from '../core/timeline.js';
 
 // MetalSynth (rimshot) usa a assinatura (nota, duração, tempo, velocidade); sem a nota, "tempo" e
 // "velocidade" eram lidos como duração/tempo e os disparos lançavam "Start time must be strictly greater..."
@@ -1010,33 +1014,8 @@ export const audioEngine = {
     // inteiros dentro do trecho: um loop num compasso de dentro de um ritornelo repete esse compasso, e não os vizinhos
     // (antes o trecho "vazava" para o compasso ao lado). `ignoreLoop` dá a sequência completa (ex.: exportação).
     getPlaybackSequence(ignoreLoop = false) {
-        const sequence = [];
-        let m = 0;
-        let repeats = (scoreState.repeats || []).slice().sort((a, b) => a.start - b.start);
-
-        if (!ignoreLoop && this.isLoopActive()) {
-            const { startMeasure, endMeasure } = scoreState.loopState;
-            repeats = repeats.filter(r => r.start >= startMeasure && r.end <= endMeasure - 1);
-        }
-
-        while (m < scoreState.measuresCount) {
-            const repeat = repeats.find(r => r.start === m);
-
-            if (repeat && repeat.end >= repeat.start && repeat.end < scoreState.measuresCount) {
-                const repeatCount = repeat.times || 2;
-                for (let count = 0; count < repeatCount; count++) {
-                    for (let stepM = repeat.start; stepM <= repeat.end; stepM++) {
-                        sequence.push(stepM);
-                    }
-                }
-                m = repeat.end + 1;
-            } else {
-                sequence.push(m);
-                m++;
-            }
-        }
-
-        return sequence;
+        const loop = !ignoreLoop && this.isLoopActive() ? scoreState.loopState : null;
+        return buildPlaybackSequence(scoreState, loop);
     },
 
     // Loop "armado" (ativo, mas ainda sem intervalo escolhido) não repete nada
@@ -1045,33 +1024,7 @@ export const audioEngine = {
     },
 
     getLoopTickLimits() {
-        const ppq = Tone.Transport.PPQ;
-        let startTicks = 0;
-        let endTicks = 0;
-
-        const sequence = this.getPlaybackSequence();
-
-        for (let i = 0; i < sequence.length; i++) {
-            const mIdx = sequence[i];
-            const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-            const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-            const measureTicks = cfg.beats * ppq;
-
-            if (mIdx < scoreState.loopState.startMeasure) startTicks += measureTicks;
-            if (mIdx < scoreState.loopState.endMeasure) endTicks += measureTicks;
-        }
-
-        // Modo livre: soma o deslocamento (em subdivisões) dentro do compasso inicial/final
-        const unitTicks = (m) => {
-            const sig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
-            const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-            return ppq / cfg.subdivisions;
-        };
-        const { startMeasure, endMeasure, startUnit = 0, endUnit = 0 } = scoreState.loopState;
-        if (sequence.includes(startMeasure)) startTicks += Math.round(startUnit * unitTicks(startMeasure));
-        if (sequence.includes(endMeasure)) endTicks += Math.round(endUnit * unitTicks(endMeasure));
-
-        return { startTicks, endTicks };
+        return computeLoopTickLimits(scoreState, this.getPlaybackSequence(), Tone.Transport.PPQ);
     },
 
     updateTransportSettings() {
@@ -1172,41 +1125,34 @@ export const audioEngine = {
     schedulePlaybackSequence() {
         Tone.Transport.cancel(0);
 
-        const sequence = this.getPlaybackSequence();
         const ppq = Tone.Transport.PPQ;
+        const timeline = buildSequenceTimeline(scoreState, this.getPlaybackSequence(), ppq);
         let accumulatedTicks = 0;
 
         this.scheduledSequence = [];
         this.scheduleSignature = this.getStructureSignature();
         const runId = this.runId;
 
-        for (let i = 0; i < sequence.length; i++) {
-            const mIdx = sequence[i];
-            const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-            const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-            const measureTicks = cfg.beats * ppq;
-
+        for (const { mIdx, ticks, beatTicks } of timeline) {
             const subdivisionOptions = this.getBeatSubdivisionOptions(mIdx);
 
-            for (let b = 0; b < cfg.beats; b++) {
-                const beatTick = accumulatedTicks + b * ppq;
-
+            beatTicks.forEach((beatTick, b) => {
                 Tone.Transport.schedule((time) => {
                     this.triggerMetronomeClick(b === 0, time);
                 }, beatTick + "i");
 
                 subdivisionOptions[b].forEach(subdivisions => {
                     for (let slot = 0; slot < subdivisions; slot++) {
-                        const slotTick = beatTick + Math.round(slot * ppq / subdivisions);
+                        const slotTick = beatTick + subdivisionTick(slot, subdivisions, ppq);
                         Tone.Transport.schedule((time) => {
                             this.playSlot(mIdx, b, subdivisions, slot, time);
                         }, slotTick + "i");
                     }
                 });
-            }
+            });
 
-            this.scheduledSequence.push({ mIdx, ticks: measureTicks });
-            accumulatedTicks += measureTicks;
+            this.scheduledSequence.push({ mIdx, ticks });
+            accumulatedTicks += ticks;
         }
 
         if (!this.isLoopActive()) {
@@ -1282,35 +1228,14 @@ export const audioEngine = {
     },
 
     scheduledSequenceTotalTicks() {
-        const ppq = Tone.Transport.PPQ;
-        return this.getPlaybackSequence().reduce((sum, mIdx) => {
-            const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-            return sum + (TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"]).beats * ppq;
-        }, 0);
+        return sequenceTotalTicks(scoreState, this.getPlaybackSequence(), Tone.Transport.PPQ);
     },
 
     // Converte {compasso, subdivisão} em ticks; com repetições, usa a passada mais próxima do cursor
     getTickForPosition(measure, unit) {
-        const ppq = Tone.Transport.PPQ;
-        const current = Tone.Transport.ticks;
-        let acc = 0;
-        let best = null;
-
-        this.getPlaybackSequence().forEach(mIdx => {
-            const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-            const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-            const measureTicks = cfg.beats * ppq;
-
-            if (mIdx === measure) {
-                const distance = current < acc ? acc - current : Math.max(0, current - (acc + measureTicks));
-                if (!best || distance < best.distance) {
-                    best = { distance, tick: acc + Math.round(unit * ppq / cfg.subdivisions) };
-                }
-            }
-            acc += measureTicks;
-        });
-
-        return best ? best.tick : null;
+        return findTickForPosition(
+            scoreState, this.getPlaybackSequence(), measure, unit, Tone.Transport.ticks, Tone.Transport.PPQ
+        );
     },
 
     // Move o cursor de reprodução (tocando, pausado ou parado), respeitando loop e limites do arranjo

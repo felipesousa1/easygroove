@@ -15,7 +15,7 @@ git clone https://github.com/felipesousa1/easygroove.git
 cd easygroove
 python -m venv venv
 source venv/bin/activate      # No Windows: venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 python seed.py                # opcional: dados de exemplo
 uvicorn app.main:app --reload
 ```
@@ -31,8 +31,14 @@ O frontend não tem etapa de build: os arquivos em `app/static/assets/js/` são 
    git checkout -b feat/nome-da-funcionalidade
    ```
 2. Faça suas alterações em commits pequenos e focados.
-3. Teste manualmente no editor e na biblioteca, incluindo a abertura de arranjos salvos antes da sua mudança.
-4. Abra um *pull request* descrevendo o que mudou e por quê. Capturas de tela ajudam em mudanças de interface.
+3. Adicione testes para as funcionalidades novas e correções: `tests/backend/` (pytest) para o servidor e `tests/js/` (`node:test`) para a lógica do editor. Para ser testável, a lógica nova do editor deve ficar em módulos sem DOM nem Tone.js (`core/scoreLogic.js`, `core/timeline.js`).
+4. Rode todos os testes:
+   ```bash
+   pytest
+   node --test tests/js/
+   ```
+5. Teste também manualmente no editor e na biblioteca, incluindo a abertura de arranjos salvos antes da sua mudança.
+6. Abra um *pull request* descrevendo o que mudou e por quê. Capturas de tela ajudam em mudanças de interface.
 
 ## Padrões do projeto
 

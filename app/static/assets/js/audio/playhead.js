@@ -1,6 +1,7 @@
 import { scoreState } from '../core/state.js';
 import { TIME_SIGNATURES, BEAT_WIDTH } from '../core/constants.js';
 import { getZoomRatio } from '../ui/zoom.js';
+import { locateTicks, normalizeLoopTicks } from '../core/timeline.js';
 
 let playheadAnimFrameId = null;
 
@@ -19,42 +20,12 @@ export function updatePlayheadPosition() {
 
     // Normaliza os ticks visuais para o ciclo do loop
     if (window.audioEngine?.isLoopActive?.() && window.audioEngine?.getLoopTickLimits) {
-        const { startTicks, endTicks } = window.audioEngine.getLoopTickLimits();
-        const loopDuration = endTicks - startTicks;
-        if (loopDuration > 0 && currentTicks >= startTicks) {
-            currentTicks = startTicks + ((currentTicks - startTicks) % loopDuration);
-        }
+        currentTicks = normalizeLoopTicks(currentTicks, window.audioEngine.getLoopTickLimits());
     }
 
-    let accumulatedTicks = 0;
-    let targetSequenceIndex = 0;
-    let ticksIntoBeat = 0;
-    let targetBeatInMeasure = 0;
+    const { sequenceIndex, beat: targetBeatInMeasure, ticksIntoBeat } = locateTicks(scoreState, sequence, currentTicks, ppq);
 
-    for (let i = 0; i < sequence.length; i++) {
-        const mIdx = sequence[i];
-        const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-        const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-        const measureTicks = cfg.beats * ppq;
-
-        if (currentTicks < accumulatedTicks + measureTicks) {
-            targetSequenceIndex = i;
-            const ticksInMeasure = currentTicks - accumulatedTicks;
-            targetBeatInMeasure = Math.floor(ticksInMeasure / ppq);
-            ticksIntoBeat = ticksInMeasure % ppq;
-            break;
-        }
-
-        accumulatedTicks += measureTicks;
-
-        if (i === sequence.length - 1) {
-            targetSequenceIndex = sequence.length - 1;
-            targetBeatInMeasure = cfg.beats - 1;
-            ticksIntoBeat = ppq;
-        }
-    }
-
-    const actualMeasureIndex = sequence[targetSequenceIndex];
+    const actualMeasureIndex = sequence[sequenceIndex];
 
     let accumulatedX = 0;
     for (let m = 0; m < actualMeasureIndex; m++) {

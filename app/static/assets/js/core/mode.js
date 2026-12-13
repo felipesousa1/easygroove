@@ -3,7 +3,8 @@
 // Este módulo guarda apenas o estado, sem depender de nenhum outro; a interface reage ao evento "modechange".
 
 // Aparelho cujo ponteiro principal é o toque (sem mouse): só estudo
-const TOUCH_ONLY = typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+const TOUCH_ONLY = typeof window !== "undefined" && typeof window.matchMedia === "function"
+    && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 let studyMode = TOUCH_ONLY;
 

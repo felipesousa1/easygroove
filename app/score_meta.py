@@ -17,13 +17,25 @@ def _as_dict(score_data: Any) -> Dict[str, Any]:
     return score_data if isinstance(score_data, dict) else {}
 
 
+def _as_list(value: Any) -> list:
+    return value if isinstance(value, list) else []
+
+
+def _as_text(value: Any) -> str:
+    return value if isinstance(value, str) else ""
+
+
+def _instruments(data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [i for i in _as_list(data.get("instruments")) if isinstance(i, dict)]
+
+
 def _measure_signatures(data: Dict[str, Any], count: int) -> List[str]:
-    default_sig = data.get("timeSignature") or "4/4"
-    configs = data.get("measuresConfig") or []
+    default_sig = _as_text(data.get("timeSignature")) or "4/4"
+    configs = _as_list(data.get("measuresConfig"))
     signatures = []
     for i in range(count):
         config = configs[i] if i < len(configs) and isinstance(configs[i], dict) else {}
-        signatures.append(config.get("timeSignature") or default_sig)
+        signatures.append(_as_text(config.get("timeSignature")) or default_sig)
     return signatures
 
 
@@ -32,7 +44,7 @@ def _unique_instruments(instruments: List[Dict[str, Any]]) -> List[Dict[str, str
     unique: List[Dict[str, str]] = []
     seen = set()
     for inst in instruments:
-        icon = inst.get("iconSvg", "")
+        icon = _as_text(inst.get("iconSvg"))
         key = icon or str(inst.get("id", "")).split("_")[0]
         if key in seen:
             continue
@@ -43,18 +55,18 @@ def _unique_instruments(instruments: List[Dict[str, Any]]) -> List[Dict[str, str
 
 def get_arrangement_meta(score_data: Any) -> Dict[str, Any]:
     data = _as_dict(score_data)
-    instruments = [i for i in (data.get("instruments") or []) if isinstance(i, dict)]
+    instruments = _instruments(data)
 
     count = data.get("measuresCount")
     if not isinstance(count, int) or count < 1:
-        count = max((len(i.get("pattern") or []) for i in instruments), default=1) or 1
+        count = max((len(_as_list(i.get("pattern"))) for i in instruments), default=1) or 1
 
     signatures = _measure_signatures(data, count)
     unique_sigs = sorted(set(signatures), key=signatures.index)
 
     try:
         bpm = int(data.get("bpm") or 0)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         bpm = 0
 
     return {
@@ -78,7 +90,7 @@ def render_score_preview(score_data: Any) -> Markup:
     em outro: o HTML fica ~6x menor que com um <circle> por nota (a biblioteca lista vários arranjos).
     """
     data = _as_dict(score_data)
-    instruments = [i for i in (data.get("instruments") or []) if isinstance(i, dict)][:PREVIEW_MAX_ROWS]
+    instruments = _instruments(data)[:PREVIEW_MAX_ROWS]
     if not instruments:
         return Markup("")
 
@@ -95,13 +107,15 @@ def render_score_preview(score_data: Any) -> Markup:
         if m > 0:
             separators.append(f"M{x_offset * step_w} 0V{height}")
         for r, inst in enumerate(instruments):
-            pattern = inst.get("pattern") or []
+            pattern = _as_list(inst.get("pattern"))
             measure = pattern[m] if m < len(pattern) and isinstance(pattern[m], list) else []
             cy = _fmt(r * row_h + row_h / 2)
             for b in range(beats):
                 beat = measure[b] if b < len(measure) and isinstance(measure[b], dict) else None
-                beat_subs = (beat or {}).get("subdivisions") or subs
-                notes = (beat or {}).get("notes") or []
+                beat_subs = (beat or {}).get("subdivisions")
+                if not isinstance(beat_subs, int) or beat_subs < 1:
+                    beat_subs = subs
+                notes = _as_list((beat or {}).get("notes"))
                 for s, stroke in enumerate(notes[:beat_subs]):
                     if stroke and stroke != "empty":
                         cx = (x_offset + b * subs + s * subs / beat_subs) * step_w + step_w / 2

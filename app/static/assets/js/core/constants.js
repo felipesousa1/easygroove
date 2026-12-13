@@ -237,7 +237,7 @@ export const STICKING_INSTRUMENTS = ["surdo", "caixa", "agogo", "timbal"];
 export const STICKING_CYCLE = [null, "D", "E"];
 
 export function supportsSticking(instId) {
-    return STICKING_INSTRUMENTS.includes(String(instId || "").replace(/[0-9]+$/, "").split("_")[0]);
+    return STICKING_INSTRUMENTS.includes(String(instId || "").split("_")[0].replace(/[0-9]+$/, ""));
 }
 
 export const TIME_SIGNATURES = {

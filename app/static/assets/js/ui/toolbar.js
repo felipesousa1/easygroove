@@ -1,18 +1,13 @@
 import { scoreState } from '../core/state.js';
-import { STROKE_DEFINITIONS, INSTRUMENT_PRESETS, sanitizeStrokes } from '../core/constants.js';
+import { STROKE_DEFINITIONS, sanitizeStrokes } from '../core/constants.js';
 import { historyManager } from '../core/history.js';
+import { refreshInstrumentStrokes } from '../core/scoreLogic.js';
 
 export function updateToolbarPalettes() {
     const currentInst = scoreState.instruments.find(i => i.id === scoreState.activeTool.instrumentId) || scoreState.instruments[0];
     if (!currentInst) return;
 
-    // Higieniza as chaves do instrumento caso venham de um JSON antigo
-    currentInst.availableStrokes = sanitizeStrokes(currentInst.availableStrokes);
-
-    // Arranjos salvos guardam a lista de toques da época em que o instrumento foi criado:
-    // o preset é a fonte da verdade, então toques novos aparecem também nos arranjos antigos
-    const preset = INSTRUMENT_PRESETS[currentInst.id.split("_")[0]];
-    if (preset) currentInst.availableStrokes = [...preset.availableStrokes];
+    refreshInstrumentStrokes(currentInst);
 
     // Se a ferramenta ativa for uma chave antiga, higieniza também
     scoreState.activeTool.strokeType = sanitizeStrokes([scoreState.activeTool.strokeType])[0];

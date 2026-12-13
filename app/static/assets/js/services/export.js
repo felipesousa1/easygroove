@@ -1,6 +1,7 @@
 import { scoreState, isInstrumentHidden } from '../core/state.js';
 import { TIME_SIGNATURES } from '../core/constants.js';
 import { showToast } from '../ui/toast.js';
+import { countBeats } from '../core/timeline.js';
 
 export function exportScoreToJSON() {
     try {
@@ -154,12 +155,7 @@ export async function exportScoreToAudio() {
         const sequence = window.audioEngine ? window.audioEngine.getPlaybackSequence(true) : Array.from({ length: scoreState.measuresCount }, (_, i) => i);
 
         // 2. Calcula o número total de batidas (beats) com base na sequência com ritornelos
-        let totalBeats = 0;
-        sequence.forEach(mIdx => {
-            const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-            const config = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-            totalBeats += config.beats;
-        });
+        const totalBeats = countBeats(scoreState, sequence);
 
         const durationInSeconds = (totalBeats * secondsPerBeat) + 1.5; // Margem extra para cauda do som
 
