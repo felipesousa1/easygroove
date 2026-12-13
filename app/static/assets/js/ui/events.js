@@ -8,6 +8,7 @@ import { selectActiveInstrument } from './toolbar.js';
 import { getStrokeVisual } from './beams.js';
 import { TIME_SIGNATURES, BPM_MIN, BPM_MAX, STICKING_CYCLE } from '../core/constants.js';
 import { isStudyMode, isTouchOnly } from '../core/mode.js';
+import { getMeasureSignature } from '../core/scoreLogic.js';
 
 export function setupGridEvents() {
     const scoreGrid = document.getElementById("score-grid");
@@ -205,7 +206,7 @@ export function setupHeaderEvents() {
         const popover = document.createElement("div");
         popover.className = "time-sig-popover";
 
-        const currentSig = scoreState.measuresConfig?.[measureIndex]?.timeSignature || scoreState.timeSignature || "4/4";
+        const currentSig = getMeasureSignature(scoreState, measureIndex);
 
         Object.keys(TIME_SIGNATURES).forEach(sig => {
             const [num, den] = sig.split("/");

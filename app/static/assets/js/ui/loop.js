@@ -1,24 +1,20 @@
 import { scoreState } from '../core/state.js';
-import { TIME_SIGNATURES, BEAT_WIDTH } from '../core/constants.js';
+import { BEAT_WIDTH } from '../core/constants.js';
 import { showToast } from './toast.js';
 import { getZoomRatio } from './zoom.js';
-
-function getMeasureConfig(m) {
-    const sig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
-    return TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
-}
+import { getMeasureConfig } from '../core/scoreLogic.js';
 
 function getMeasureWidth(m) {
-    return getMeasureConfig(m).beats * BEAT_WIDTH;
+    return getMeasureConfig(scoreState, m).beats * BEAT_WIDTH;
 }
 
 // Largura de uma subdivisão (menor unidade do modo livre) no compasso m
 function getUnitWidth(m) {
-    return BEAT_WIDTH / getMeasureConfig(m).subdivisions;
+    return BEAT_WIDTH / getMeasureConfig(scoreState, m).subdivisions;
 }
 
 function getUnitsInMeasure(m) {
-    const cfg = getMeasureConfig(m);
+    const cfg = getMeasureConfig(scoreState, m);
     return cfg.beats * cfg.subdivisions;
 }
 

@@ -2,7 +2,7 @@ import { icon } from './icon.js';
 import { scoreState, createEmptyMeasureForSig, getClipboard, isInstrumentHidden, openVolumePanels } from '../core/state.js';
 import { TIME_SIGNATURES, BEAT_WIDTH, getVolumeIcon, supportsSticking } from '../core/constants.js';
 import { createBeamsSVG, getStrokeVisual } from './beams.js';
-import { createEmptyMeasureAt } from '../core/scoreLogic.js';
+import { createEmptyMeasureAt, getMeasureSignature, getMeasureConfig } from '../core/scoreLogic.js';
 import { updateToolbarPalettes } from './toolbar.js';
 import { renderRepeats } from './repeat.js';
 import { updateLoopBarVisuals } from './loop.js';
@@ -33,7 +33,7 @@ function renderMeasuresTrack(trackContainer) {
         const header = document.createElement("div");
         header.className = "measure-header";
 
-        const currentSig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
+        const currentSig = getMeasureSignature(scoreState, m);
         const config = TIME_SIGNATURES[currentSig] || TIME_SIGNATURES["4/4"];
         const measureWidth = config.beats * BEAT_WIDTH;
 
@@ -90,7 +90,7 @@ function renderMeasuresTrack(trackContainer) {
     playheadLane.title = "Clique ou arraste para mover o playhead";
     let lanePx = 0;
     for (let m = 0; m < scoreState.measuresCount; m++) {
-        const cfg = TIME_SIGNATURES[scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4"] || TIME_SIGNATURES["4/4"];
+        const cfg = getMeasureConfig(scoreState, m);
         lanePx += cfg.beats * BEAT_WIDTH;
     }
     playheadLane.style.width = `${lanePx}px`;
@@ -197,8 +197,7 @@ function renderGrid(scoreGrid) {
             measureContainer.dataset.instId = inst.id;
             measureContainer.dataset.measureIndex = m;
 
-            const currentSig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
-            const config = TIME_SIGNATURES[currentSig] || TIME_SIGNATURES["4/4"];
+            const config = getMeasureConfig(scoreState, m);
             const measureWidth = config.beats * BEAT_WIDTH;
             measureContainer.style.width = `${measureWidth}px`;
 
@@ -392,7 +391,7 @@ export function addMeasureToEnd() {
 
     // Herda a métrica do último compasso
     const lastIndex = scoreState.measuresCount - 1;
-    const lastSig = scoreState.measuresConfig?.[lastIndex]?.timeSignature || scoreState.timeSignature || "4/4";
+    const lastSig = getMeasureSignature(scoreState, lastIndex);
 
     if (!scoreState.measuresConfig) scoreState.measuresConfig = [];
     scoreState.measuresConfig[scoreState.measuresCount] = { timeSignature: lastSig };

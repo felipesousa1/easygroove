@@ -7,18 +7,13 @@ from app.database import get_session
 from app.models.domain import User
 
 
-def get_current_user(
+def get_user_from_cookie(
     access_token: Optional[str] = Cookie(default=None),
     session: Session = Depends(get_session),
-) -> User:
-    """Extrai e valida o usuário a partir do cookie HTTP-Only access_token."""
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Credenciais de autenticação não fornecidas ou inválidas.",
-    )
-
+) -> Optional[User]:
+    """Usuário do cookie HTTP-Only access_token, ou None (para páginas que aceitam visitantes)."""
     if not access_token:
-        raise credentials_exception
+        return None
 
     # Trata o prefixo 'Bearer ' caso exista no valor do cookie
     token_str = access_token
@@ -26,15 +21,21 @@ def get_current_user(
         token_str = access_token.split(" ")[1]
 
     payload = decode_access_token(token_str)
-    if payload is None:
-        raise credentials_exception
+    if not payload:
+        return None
 
     user_id: Optional[str] = payload.get("sub")
-    if user_id is None:
-        raise credentials_exception
+    if not user_id:
+        return None
 
-    user = session.get(User, int(user_id))
+    return session.get(User, int(user_id))
+
+
+def get_current_user(user: Optional[User] = Depends(get_user_from_cookie)) -> User:
+    """Igual ao get_user_from_cookie, mas exige o login."""
     if user is None:
-        raise credentials_exception
-
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciais de autenticação não fornecidas ou inválidas.",
+        )
     return user

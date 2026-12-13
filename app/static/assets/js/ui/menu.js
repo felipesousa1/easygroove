@@ -4,7 +4,7 @@ import { isStudyMode } from '../core/mode.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 import { keepInViewport } from './placement.js';
-import { createEmptyMeasureForSig } from '../core/scoreLogic.js';
+import { createEmptyMeasureForSig, getMeasureSignature } from '../core/scoreLogic.js';
 import { copyFullColumnMeasure, pasteFullColumnMeasure } from '../interaction/clipboard.js';
 
 export { createEmptyMeasureForSig };
@@ -115,7 +115,7 @@ export function handleMeasureAction(action, index) {
 
     if (!scoreState.measuresConfig) scoreState.measuresConfig = [];
 
-    const currentSig = scoreState.measuresConfig[index]?.timeSignature || scoreState.timeSignature || "4/4";
+    const currentSig = getMeasureSignature(scoreState, index);
 
     switch (action) {
         case "add-before":

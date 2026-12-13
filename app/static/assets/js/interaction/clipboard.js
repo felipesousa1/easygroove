@@ -1,5 +1,5 @@
 import { scoreState, setClipboard, getClipboard } from '../core/state.js';
-import { createEmptyMeasureAt, getInstrumentFamily, checkPasteCompatibility as checkCompatibility } from '../core/scoreLogic.js';
+import { createEmptyMeasureAt, getInstrumentFamily, checkPasteCompatibility as checkCompatibility, getMeasureSignature } from '../core/scoreLogic.js';
 import { historyManager } from '../core/history.js';
 import { showToast } from '../ui/toast.js';
 import { renderScore } from '../ui/renderScore.js';
@@ -24,7 +24,7 @@ export function copySelectedMeasures() {
             const sortedMeasures = [...selectionByInst[inst.id]].sort((a, b) => a - b);
             const copiedPatterns = sortedMeasures.map(m => JSON.parse(JSON.stringify(inst.pattern[m] || createEmptyMeasureAt(scoreState, m))));
             const copiedSignatures = sortedMeasures.map(m => {
-                return scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
+                return getMeasureSignature(scoreState, m);
             });
 
             items.push({
@@ -119,7 +119,7 @@ export function pasteClipboardToTarget(targetInstId, targetMeasureIndex) {
 }
 
 export function copyFullColumnMeasure(measureIndex) {
-    const currentSig = scoreState.measuresConfig?.[measureIndex]?.timeSignature || scoreState.timeSignature || "4/4";
+    const currentSig = getMeasureSignature(scoreState, measureIndex);
 
     setClipboard({
         type: "column",

@@ -1,4 +1,3 @@
-import re
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlmodel import Session, select, func
@@ -7,12 +6,9 @@ from app.auth.dependencies import get_current_user
 from app.database import get_session
 from app.models.domain import Collection, User
 from app.models.schemas import CollectionCreate, CollectionRead
+from app.text import normalize_name
 
 router = APIRouter(prefix="/api/collections", tags=["collections"])
-
-
-def normalize_name(name: str) -> str:
-    return re.sub(r"\s+", " ", name).strip()
 
 
 @router.post("", response_model=CollectionRead, status_code=status.HTTP_201_CREATED)

@@ -1,11 +1,11 @@
 // assets/js/audio.js - MOTOR DE ÁUDIO (TONE.JS)
 
 import { scoreState, isInstrumentHidden } from '../core/state.js';
-import { TIME_SIGNATURES } from '../core/constants.js';
 import {
     buildPlaybackSequence, buildSequenceTimeline, computeLoopTickLimits, findTickForPosition,
     sequenceTotalTicks, subdivisionTick
 } from '../core/timeline.js';
+import { getMeasureSignature, getMeasureConfig } from '../core/scoreLogic.js';
 
 // MetalSynth (rimshot) usa a assinatura (nota, duração, tempo, velocidade); sem a nota, "tempo" e
 // "velocidade" eram lidos como duração/tempo e os disparos lançavam "Start time must be strictly greater..."
@@ -1046,7 +1046,7 @@ export const audioEngine = {
     getStructureSignature() {
         const sigs = [];
         for (let m = 0; m < scoreState.measuresCount; m++) {
-            sigs.push(scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4");
+            sigs.push(getMeasureSignature(scoreState, m));
         }
         const repeats = (scoreState.repeats || []).map(r => [r.start, r.end, r.times]);
         // Quantas subdivisões cada tempo usa define em quais ticks os eventos são agendados
@@ -1060,8 +1060,7 @@ export const audioEngine = {
 
     // Para cada tempo do compasso, a lista de subdivisões distintas usadas pelos instrumentos
     getBeatSubdivisionOptions(mIdx) {
-        const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-        const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
+        const cfg = getMeasureConfig(scoreState, mIdx);
         const result = [];
         for (let b = 0; b < cfg.beats; b++) {
             const subs = new Set();

@@ -1,8 +1,7 @@
 import { scoreState, isInstrumentHidden } from '../core/state.js';
-import { TIME_SIGNATURES } from '../core/constants.js';
 import { showToast } from '../ui/toast.js';
 import { countBeats } from '../core/timeline.js';
-import { withoutPreferences } from '../core/scoreLogic.js';
+import { withoutPreferences, getMeasureConfig } from '../core/scoreLogic.js';
 
 export function exportScoreToJSON() {
     try {
@@ -183,8 +182,7 @@ export async function exportScoreToAudio() {
 
             // Percorre a sequência respeitando a ordem dos ritornelos
             sequence.forEach(mIdx => {
-                const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-                const config = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
+                const config = getMeasureConfig(scoreState, mIdx);
 
                 for (let b = 0; b < config.beats; b++) {
                     const beatTime = currentTime + (b * secondsPerBeat);

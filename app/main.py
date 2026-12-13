@@ -2,7 +2,7 @@ import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Optional
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -13,7 +13,7 @@ from sqlmodel import Session, SQLModel, col, desc, func, select
 from app.database import engine, get_session
 from app.models.domain import User, Collection, Arrangement, ArrangementCollectionLink  # noqa: F401
 from app.routers import arrangements, auth, collections
-from app.auth.security import decode_access_token
+from app.auth.dependencies import get_user_from_cookie
 from app.config import SITE
 from app.score_meta import get_arrangement_meta, render_score_preview
 
@@ -52,23 +52,6 @@ templates = Jinja2Templates(directory="app/templates")
 app.include_router(arrangements.router)
 app.include_router(auth.router)
 app.include_router(collections.router)
-
-def get_user_from_cookie(
-    access_token: Optional[str] = Cookie(default=None),
-    session: Session = Depends(get_session),
-) -> Optional[User]:
-    if not access_token:
-        return None
-    token_str = access_token
-    if access_token.startswith("Bearer "):
-        token_str = access_token.split(" ")[1]
-    payload = decode_access_token(token_str)
-    if not payload:
-        return None
-    user_id = payload.get("sub")
-    if not user_id:
-        return None
-    return session.get(User, int(user_id))
 
 @app.get("/")
 async def get_index(

@@ -2,8 +2,7 @@
 // Reaproveita o motor de áudio do editor. Tone.js e o motor são pré-carregados quando a página fica
 // ociosa (ou ao passar o mouse no play), e o JSON do arranjo é pré-buscado, para o clique ser imediato.
 import { scoreState, isInstrumentHidden } from '../core/state.js';
-import { TIME_SIGNATURES } from '../core/constants.js';
-import { hydratePlayerState } from '../core/scoreLogic.js';
+import { hydratePlayerState, getMeasureConfig } from '../core/scoreLogic.js';
 
 const TONE_URL = "https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js";
 const LOAD_TIMEOUT_MS = 10000;
@@ -144,8 +143,7 @@ function firstNoteSeconds(audio) {
     const ppq = Tone.Transport.PPQ;
     let ticks = 0;
     for (const mIdx of audio.getPlaybackSequence()) {
-        const sig = scoreState.measuresConfig?.[mIdx]?.timeSignature || scoreState.timeSignature || "4/4";
-        const beats = (TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"]).beats;
+        const { beats } = getMeasureConfig(scoreState, mIdx);
         for (let b = 0; b < beats; b++) {
             for (const inst of scoreState.instruments) {
                 if (isInstrumentHidden(inst) || inst.volume <= 0) continue;

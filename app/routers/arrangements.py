@@ -1,5 +1,4 @@
 import copy
-import re
 from datetime import datetime, timezone
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Response, status
@@ -13,15 +12,11 @@ from app.models.schemas import (
     ArrangementRead,
     ArrangementUpdate,
 )
+from app.text import normalize_name
 from pydantic import BaseModel
 
 
 router = APIRouter(prefix="/api/arrangements", tags=["arrangements"])
-
-
-def normalize_name(name: str) -> str:
-    """Remove múltiplos espaços internos e nas extremidades."""
-    return re.sub(r"\s+", " ", name).strip()
 
 
 @router.post(

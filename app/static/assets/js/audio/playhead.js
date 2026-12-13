@@ -1,7 +1,8 @@
 import { scoreState } from '../core/state.js';
-import { TIME_SIGNATURES, BEAT_WIDTH } from '../core/constants.js';
+import { BEAT_WIDTH } from '../core/constants.js';
 import { getZoomRatio } from '../ui/zoom.js';
 import { locateTicks, normalizeLoopTicks } from '../core/timeline.js';
+import { getMeasureConfig } from '../core/scoreLogic.js';
 
 let playheadAnimFrameId = null;
 
@@ -29,8 +30,7 @@ export function updatePlayheadPosition() {
 
     let accumulatedX = 0;
     for (let m = 0; m < actualMeasureIndex; m++) {
-        const sig = scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
-        const cfg = TIME_SIGNATURES[sig] || TIME_SIGNATURES["4/4"];
+        const cfg = getMeasureConfig(scoreState, m);
         accumulatedX += cfg.beats * BEAT_WIDTH;
     }
 
