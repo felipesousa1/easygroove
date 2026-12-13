@@ -24,10 +24,14 @@ def test_cadastro_recusa_usuario_ou_email_repetido(client, usuario, email):
     assert resposta.json()["detail"] == "Nome de usuário ou e-mail já cadastrado."
 
 
-@pytest.mark.xfail(strict=True, reason="defeito: a unicidade do e-mail diferencia maiúsculas de minúsculas")
-def test_cadastro_recusa_email_repetido_com_outras_maiusculas(client):
+@pytest.mark.parametrize("email", ["ANA@exemplo.com", "Ana@Exemplo.Com", "  ana@exemplo.com  "])
+def test_cadastro_recusa_email_repetido_com_outras_maiusculas_ou_espacos(client, email):
     cadastrar(client)
-    assert cadastrar(client, "outra", "ANA@exemplo.com").status_code == 400
+    assert cadastrar(client, "outra", email).status_code == 400
+
+
+def test_cadastro_guarda_o_email_sem_espacos_nas_pontas(client):
+    assert cadastrar(client, email="  Ana@exemplo.com ").json()["email"] == "Ana@exemplo.com"
 
 
 def test_cadastro_recusa_senha_curta(client):

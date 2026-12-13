@@ -55,10 +55,11 @@ def register(user_in: UserCreate, request: Request, session: Session = Depends(g
     ip = ratelimit.client_ip(request)
     ratelimit.enforce(session, "register", ip, *CADASTRO_POR_IP, MSG_MUITAS)
     validar_senha(user_in.password)
-    # Verifica se username ou email já existem
+    email = user_in.email.strip()
+    # Verifica se username ou email já existem (o e-mail não diferencia maiúsculas, como na recuperação de senha)
     existing_user = session.exec(
         select(User).where(
-            (User.username == user_in.username) | (User.email == user_in.email)
+            (User.username == user_in.username) | (func.lower(User.email) == email.lower())
         )
     ).first()
     if existing_user:
@@ -69,7 +70,7 @@ def register(user_in: UserCreate, request: Request, session: Session = Depends(g
 
     db_user = User(
         username=user_in.username,
-        email=user_in.email,
+        email=email,
         hashed_password=get_password_hash(user_in.password),
     )
     session.add(db_user)
