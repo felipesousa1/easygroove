@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Dict, Optional
 import json
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 MAX_SCORE_DATA_BYTES = 500_000  # um arranjo real tem ~6 KB; o limite só barra abuso em hospedagem gratuita
@@ -28,8 +28,7 @@ class ArrangementRead(BaseModel):
     updated_at: datetime
     user_id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ArrangementUpdate(BaseModel):
@@ -55,8 +54,7 @@ class UserRead(BaseModel):
     username: str
     email: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
         
 class CollectionCreate(BaseModel):
     name: str
@@ -67,5 +65,4 @@ class CollectionRead(BaseModel):
     name: str
     user_id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
