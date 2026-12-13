@@ -2,6 +2,7 @@ import { INSTRUMENT_PRESETS } from '../core/constants.js';
 import { scoreState, setCurrentArrangementId, setIsDirty } from '../core/state.js';
 import { historyManager } from '../core/history.js';
 import { isStudyMode, isTouchOnly } from '../core/mode.js';
+import { upgradeLegacyNotes } from '../core/scoreLogic.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 
@@ -135,6 +136,7 @@ export function setupNewArrangementModal() {
                         }
 
                         Object.assign(scoreState, importedData);
+                        upgradeLegacyNotes(scoreState.instruments);
 
                         const titleDisplay = document.getElementById("title-display");
                         if (titleDisplay && scoreState.title) {

@@ -128,9 +128,25 @@ export function refreshInstrumentStrokes(inst) {
     if (preset) inst.availableStrokes = [...preset.availableStrokes];
 }
 
+// Converte os toques com nomes antigos gravados nas notas (sem isso eles somem da grade e não tocam).
+// Tolera instrumentos e compassos fora do formato esperado, deixando-os como estão.
+export function upgradeLegacyNotes(instruments) {
+    if (!Array.isArray(instruments)) return;
+    instruments.forEach(inst => {
+        if (!Array.isArray(inst?.pattern)) return;
+        inst.pattern.forEach(measure => {
+            if (!Array.isArray(measure)) return;
+            measure.forEach(beat => {
+                if (Array.isArray(beat?.notes)) beat.notes = sanitizeStrokes(beat.notes);
+            });
+        });
+    });
+}
+
 // Aplica um arranjo salvo ao estado do editor
 export function hydrateEditorState(state, data) {
     Object.assign(state, data);
+    upgradeLegacyNotes(state.instruments);
     state.bpm = clampBpm(state.bpm);
     state.loopState = {
         active: false,
@@ -153,6 +169,7 @@ export function hydratePlayerState(state, data) {
         measuresConfig: [],
         repeats: [],
     }, data);
+    upgradeLegacyNotes(state.instruments);
     state.bpm = clampBpm(state.bpm, 90);
 
     state.loopState = {

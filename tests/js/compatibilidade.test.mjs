@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-    hydrateEditorState, hydratePlayerState, refreshInstrumentStrokes, getMeasureSignature,
+    hydrateEditorState, hydratePlayerState, refreshInstrumentStrokes, getMeasureSignature, upgradeLegacyNotes,
 } from "../../app/static/assets/js/core/scoreLogic.js";
 import { INSTRUMENT_PRESETS, STROKE_DEFINITIONS, sanitizeStrokes } from "../../app/static/assets/js/core/constants.js";
 import { buildPlaybackSequence } from "../../app/static/assets/js/core/timeline.js";
@@ -69,16 +69,28 @@ test("os nomes antigos apontam para toques que existem", () => {
     }
 });
 
+const notasAntigas = () => [{ id: "surdo1", pattern: [[{ subdivisions: 4, notes: ["surdo-abafado", null, "pele-aberto", null] }]] },
+    { id: "tamborim", pattern: [[{ subdivisions: 4, notes: ["tamborim-cima", "tamborim-baixo", null, null] }]] }];
+
+for (const [onde, abrir] of [["no editor", hydrateEditorState], ["na biblioteca", hydratePlayerState]]) {
+    test(`toques com nomes antigos gravados nas notas são convertidos ao abrir ${onde}`, () => {
+        const estado = abrir(partitura(), { instruments: notasAntigas() });
+        assert.deepEqual(estado.instruments.map(i => i.pattern[0][0].notes), [
+            ["abafado", null, "pele-aberto", null],
+            ["tamborim-chapado", "tamborim-ponta", null, null],
+        ]);
+    });
+}
+
+test("converter toques antigos tolera dados fora do formato esperado", () => {
+    for (const instrumentos of [undefined, 5, [null, {}, { pattern: "x" }, { pattern: [null, ["pele-aberto"], [{ notes: 3 }]] }]]) {
+        assert.doesNotThrow(() => upgradeLegacyNotes(instrumentos));
+    }
+});
+
 // Defeitos conhecidos: marcados como "todo" para aparecerem na saída sem reprovar a execução
 test("no editor, arranjo sem measuresConfig não herda a fórmula que estava na tela",
     { todo: "defeito: o compasso 1 fica 4/4 num arranjo antigo em outra fórmula" }, () => {
         const estado = hydrateEditorState(partitura(["4/4"]), { timeSignature: "6/8", measuresCount: 1 });
         assert.equal(getMeasureSignature(estado, 0), "6/8");
-    });
-
-test("toques com nomes antigos gravados nas notas são convertidos ao abrir",
-    { todo: "defeito: LEGACY_STROKE_MAP não é aplicado às notas do padrão" }, () => {
-        const pattern = [[{ subdivisions: 4, notes: ["surdo-abafado", null, null, null] }]];
-        const estado = hydrateEditorState(partitura(), { instruments: [{ id: "surdo1", pattern }] });
-        assert.equal(estado.instruments[0].pattern[0][0].notes[0], "abafado");
     });
