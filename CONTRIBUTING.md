@@ -48,7 +48,7 @@ O frontend não tem etapa de build: os arquivos em `app/static/assets/js/` são 
   - `fix: corrige sincronia do playhead no ritornelo`
   - `refactor:`, `style:`, `perf:`, `docs:`, `chore:`
 - **Compatibilidade de arranjos:** a partitura é salva como JSON sem schema (`score_data`). Novos campos devem ter valores padrão ao ler arranjos antigos, e chaves de toques renomeadas devem ser adicionadas ao `LEGACY_STROKE_MAP` em `core/constants.js`, para não quebrar arranjos existentes.
-- **Novos instrumentos ou toques:** atualize `INSTRUMENT_PRESETS` e `STROKE_DEFINITIONS` em `core/constants.js`, adicione o ícone em `static/assets/icons/` e, se houver, a amostra em `static/assets/strokes/`. Amostras de áudio devem ser de autoria própria ou ter licença compatível com a MIT (informe a origem no *pull request*).
+- **Novos instrumentos ou toques:** atualize `INSTRUMENT_PRESETS` e `STROKE_DEFINITIONS` em `core/constants.js`, adicione o ícone em `static/assets/icons/` e, se houver, a amostra em `static/assets/strokes/`. Amostras de áudio devem ser de autoria própria ou ter licença compatível com a AGPL-3.0 (informe a origem no *pull request*).
 - **Sem frameworks no frontend:** o editor usa JavaScript puro; após alterar o estado (`scoreState`), chame `renderScore()` explicitamente.
 
 ## Licença das contribuições
