@@ -65,7 +65,7 @@ Testes marcados como `xfail` (pytest) ou `TODO` (Node) descrevem defeitos conhec
 
 ## Banco de Dados
 
-Sem configuração, o app usa SQLite (`easygroove.db`, criado na raiz na primeira inicialização). Com `DATABASE_URL` definida, usa o Postgres indicado. As tabelas são criadas automaticamente (SQLModel, sem migrations). Para popular dados de exemplo: `python seed.py`.
+Sem configuração, o app usa SQLite (`easygroove.db`, criado na raiz na primeira inicialização). Com `DATABASE_URL` definida, usa o Postgres indicado. As tabelas são criadas automaticamente (SQLModel, sem migrations). Para popular dados de exemplo: `python seed.py`. Ele cria o usuário `felipe` e mostra a senha no terminal (para escolher a senha, defina `EASYGROOVE_SEED_PASSWORD`).
 
 ## Variáveis de ambiente
 

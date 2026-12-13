@@ -1,136 +1,59 @@
+import os
+import secrets
+
 from sqlmodel import Session, select, SQLModel
+from app.auth.security import get_password_hash
 from app.database import engine
 from app.models.domain import User, Collection, Arrangement
 
-# Payload real do scoreState da Sprint 1
+# Toques de um compasso 4/4, um tempo por linha: "x" são os toques do instrumento e None é pausa
+def _padrao(*toques, compassos=3):
+    """Padrão no formato do editor: compasso > tempo ({subdivisions, notes}). Só o primeiro compasso tem notas."""
+    primeiro = list(toques) or [None] * 16
+    notas = [primeiro] + [[None] * 16 for _ in range(compassos - 1)]
+    return [[{"subdivisions": 4, "notes": compasso[t:t + 4]} for t in range(0, 16, 4)] for compasso in notas]
+
+
+def _instrumento(chave, nome, volume, toques_disponiveis, padrao):
+    return {
+        "id": chave,
+        "name": nome,
+        "iconSvg": f"assets/icons/inst-{chave}.svg",
+        "volume": volume,
+        "availableStrokes": toques_disponiveis,
+        "pattern": padrao,
+    }
+
+
+_ = None
+A, F, R, S = "pele-aberto", "fantasma", "rimshot", "slap"
+CF, CT = "chocalho-frente", "chocalho-tras"
+
 SAMPLE_SCORE_STATE = {
     "title": "Bossa Nova Principal",
     "bpm": 120,
+    "timeSignature": "4/4",
     "measuresCount": 3,
-    "beatsPerMeasure": 4,
-    "subdivisions": 4,
-    "loopState": {"active": True, "startMeasure": 0, "endMeasure": 1},
-    "activeTool": {
-        "instrumentId": "tamborim",
-        "strokeType": "tamborim-cima"
-    },
+    "measuresConfig": [{"timeSignature": "4/4"} for _i in range(3)],
     "instruments": [
-        {
-            "id": "surdo1",
-            "name": "Surdo 1ª",
-            "iconSvg": "assets/icons/inst-surdo1.svg",
-            "volume": 80,
-            "availableStrokes": ["pele-aberto", "surdo-abafado"],
-            "pattern": [
-                [
-                    "pele-aberto", None, None, None,
-                    None, None, None, None,
-                    "pele-aberto", None, None, None,
-                    None, None, None, None
-                ],
-                [None] * 16,
-                [None] * 16
-            ]
-        },
-        {
-            "id": "surdo2",
-            "name": "Surdo 2ª",
-            "iconSvg": "assets/icons/inst-surdo2.svg",
-            "volume": 80,
-            "availableStrokes": ["pele-aberto", "surdo-abafado"],
-            "pattern": [
-                [
-                    None, None, None, None,
-                    "pele-aberto", None, None, None,
-                    None, None, None, None,
-                    "pele-aberto", None, None, None
-                ],
-                [None] * 16,
-                [None] * 16
-            ]
-        },
-        {
-            "id": "surdo3",
-            "name": "Surdo 3ª",
-            "iconSvg": "assets/icons/inst-surdo3.svg",
-            "volume": 80,
-            "availableStrokes": ["pele-aberto", "surdo-abafado"],
-            "pattern": [
-                [
-                    "pele-aberto", None, None, None,
-                    "pele-aberto", None, "pele-aberto", None,
-                    "pele-aberto", None, None, None,
-                    "pele-aberto", "pele-aberto", None, "pele-aberto"
-                ],
-                [None] * 16,
-                [None] * 16
-            ]
-        },
-        {
-            "id": "caixa",
-            "name": "Caixa",
-            "iconSvg": "assets/icons/inst-caixa.svg",
-            "volume": 83,
-            "previousVolume": 83,
-            "availableStrokes": ["pele-aberto", "fantasma", "aro", "rimshot", "rufo"],
-            "pattern": [
-                [
-                    "pele-aberto", "fantasma", "fantasma", "pele-aberto",
-                    "fantasma", "fantasma", "fantasma", "fantasma",
-                    "pele-aberto", "fantasma", "fantasma", "fantasma",
-                    "pele-aberto", "fantasma", "fantasma", "fantasma"
-                ],
-                [None] * 16,
-                [None] * 16
-            ]
-        },
-        {
-            "id": "repique",
-            "name": "Repique",
-            "iconSvg": "assets/icons/inst-repique.svg",
-            "volume": 80,
-            "availableStrokes": ["pele-aberto", "rimshot", "aro", "slap", "rufo"],
-            "pattern": [
-                [
-                    "pele-aberto", "pele-aberto", "rimshot", "slap",
-                    "pele-aberto", "pele-aberto", "rimshot", "slap",
-                    "pele-aberto", "pele-aberto", "rimshot", "slap",
-                    "pele-aberto", "pele-aberto", "rimshot", "slap"
-                ],
-                [None] * 16,
-                [None] * 16
-            ]
-        },
-        {
-            "id": "chocalho",
-            "name": "Chocalho",
-            "iconSvg": "assets/icons/inst-chocalho.svg",
-            "volume": 100,
-            "availableStrokes": ["chocalho-frente", "chocalho-tras"],
-            "pattern": [
-                [
-                    "chocalho-frente", "chocalho-tras", "chocalho-frente", "chocalho-tras",
-                    "chocalho-frente", "chocalho-tras", "chocalho-frente", "chocalho-tras",
-                    "chocalho-frente", "chocalho-tras", "chocalho-frente", "chocalho-tras",
-                    "chocalho-frente", "chocalho-tras", "chocalho-frente", "chocalho-tras"
-                ],
-                [None] * 16,
-                [None] * 16
-            ]
-        },
-        {
-            "id": "tamborim",
-            "name": "Tamborim",
-            "iconSvg": "assets/icons/inst-tamborim.svg",
-            "volume": 80,
-            "availableStrokes": ["tamborim-cima", "tamborim-baixo"],
-            "pattern": [
-                [None] * 16,
-                [None] * 16,
-                [None] * 16
-            ]
-        }
-    ]
+        _instrumento("surdo1", "Surdo 1ª", 80, ["pele-aberto", "abafado"], _padrao(
+            A, _, _, _,  _, _, _, _,  A, _, _, _,  _, _, _, _)),
+        _instrumento("surdo2", "Surdo 2ª", 80, ["pele-aberto", "abafado"], _padrao(
+            _, _, _, _,  A, _, _, _,  _, _, _, _,  A, _, _, _)),
+        _instrumento("surdo3", "Surdo 3ª", 80, ["pele-aberto", "abafado", "mao", "aro", "corpo"], _padrao(
+            A, _, _, _,  A, _, A, _,  A, _, _, _,  A, A, _, A)),
+        _instrumento("caixa", "Caixa", 83,
+                     ["pele-aberto", "fantasma", "rimshot-fraco", "rimshot-forte", "rufo", "aro"], _padrao(
+            A, F, F, A,  F, F, F, F,  A, F, F, F,  A, F, F, F)),
+        _instrumento("repique", "Repique", 80,
+                     ["pele-aberto", "borda", "rimshot", "slap", "rufo", "aro", "corpo"], _padrao(
+            *[A, A, R, S] * 4)),
+        _instrumento("chocalho", "Chocalho", 100,
+                     ["chocalho-frente", "chocalho-tras", "chocalho-frente-acentuado", "chocalho-tras-acentuado"],
+                     _padrao(*[CF, CT] * 8)),
+        _instrumento("tamborim", "Tamborim", 80, ["tamborim-chapado", "tamborim-ponta", "volta", "abafado"],
+                     _padrao()),
+    ],
 }
 
 
@@ -145,11 +68,12 @@ def run_seed():
             print("Base já populada. Ignorando seed.")
             return
 
-        # 1. Usuário mock
+        # 1. Usuário de exemplo. A senha nunca é fixa: o seed também pode popular um banco de produção
+        senha = os.getenv("EASYGROOVE_SEED_PASSWORD") or secrets.token_urlsafe(9)
         mock_user = User(
             username="felipe",
             email="felipe@easygroove.com",
-            hashed_password="mock_password_hash"
+            hashed_password=get_password_hash(senha)
         )
         session.add(mock_user)
         session.commit()
@@ -169,7 +93,7 @@ def run_seed():
             name="Bossa Nova Principal",
             score_data=SAMPLE_SCORE_STATE,
             user_id=mock_user.id,
-            collection_id=mock_collection.id
+            collections=[mock_collection]
         )
 
         # 4. Arranjo 2 (Solto na raiz da biblioteca)
@@ -178,8 +102,7 @@ def run_seed():
         arrangement_2 = Arrangement(
             name="Levada de Samba Raiz",
             score_data=score_state_samba,
-            user_id=mock_user.id,
-            collection_id=None
+            user_id=mock_user.id
         )
 
         session.add(arrangement_1)
@@ -187,6 +110,7 @@ def run_seed():
         session.commit()
 
         print("Seed executado com sucesso: 1 usuário, 1 coleção e 2 arranjos criados.")
+        print(f"Entre com o usuário \"felipe\" e a senha: {senha}")
 
 
 if __name__ == "__main__":
