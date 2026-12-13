@@ -2,7 +2,7 @@ import { INSTRUMENT_PRESETS } from '../core/constants.js';
 import { scoreState, setCurrentArrangementId, setIsDirty } from '../core/state.js';
 import { historyManager } from '../core/history.js';
 import { isStudyMode, isTouchOnly } from '../core/mode.js';
-import { upgradeLegacyNotes } from '../core/scoreLogic.js';
+import { hydrateEditorState } from '../core/scoreLogic.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 
@@ -135,8 +135,12 @@ export function setupNewArrangementModal() {
                             throw new Error("Estrutura do arquivo JSON inválida.");
                         }
 
-                        Object.assign(scoreState, importedData);
-                        upgradeLegacyNotes(scoreState.instruments);
+                        hydrateEditorState(scoreState, importedData);
+                        document.getElementById("btn-loop")?.classList.remove("active");
+                        // Instrumentos com o mesmo id do arranjo anterior não podem ficar com o volume dele
+                        if (window.audioEngine?.isInitialized) {
+                            scoreState.instruments.forEach(inst => window.audioEngine.initInstrumentChannel(inst));
+                        }
 
                         const titleDisplay = document.getElementById("title-display");
                         if (titleDisplay && scoreState.title) {

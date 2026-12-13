@@ -143,11 +143,27 @@ export function upgradeLegacyNotes(instruments) {
     });
 }
 
-// Aplica um arranjo salvo ao estado do editor
+// Aplica um arranjo salvo ou importado ao estado do editor
 export function hydrateEditorState(state, data) {
-    Object.assign(state, data);
+    // Campos ausentes recebem o padrão: nada pode sobrar do arranjo que estava na tela
+    Object.assign(state, {
+        title: "Novo arranjo",
+        bpm: 90,
+        timeSignature: "4/4",
+        measuresCount: 1,
+        measuresConfig: [],
+        repeats: [],
+    }, data);
+    state.selectedSelection = [];
     upgradeLegacyNotes(state.instruments);
     state.bpm = clampBpm(state.bpm);
+
+    // Uma entrada por compasso (o menu de compasso insere e troca por posição): a que faltar usa a fórmula do arranjo
+    const configs = Array.isArray(state.measuresConfig) ? state.measuresConfig : [];
+    state.measuresConfig = Array.from(
+        { length: state.measuresCount },
+        (_, m) => configs[m] || { timeSignature: state.timeSignature || "4/4" }
+    );
     state.loopState = {
         active: false,
         mode: state.loopState?.mode || "measures",

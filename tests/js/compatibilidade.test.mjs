@@ -88,9 +88,29 @@ test("converter toques antigos tolera dados fora do formato esperado", () => {
     }
 });
 
-// Defeitos conhecidos: marcados como "todo" para aparecerem na saída sem reprovar a execução
-test("no editor, arranjo sem measuresConfig não herda a fórmula que estava na tela",
-    { todo: "defeito: o compasso 1 fica 4/4 num arranjo antigo em outra fórmula" }, () => {
-        const estado = hydrateEditorState(partitura(["4/4"]), { timeSignature: "6/8", measuresCount: 1 });
-        assert.equal(getMeasureSignature(estado, 0), "6/8");
+test("no editor, arranjo sem measuresConfig usa a própria fórmula, não a que estava na tela", () => {
+    const estado = hydrateEditorState(partitura(["4/4"]), { timeSignature: "6/8", measuresCount: 3 });
+    assert.deepEqual(estado.measuresConfig, Array(3).fill({ timeSignature: "6/8" }));
+});
+
+test("no editor, measuresConfig incompleto é preenchido sem perder o que já existe", () => {
+    const estado = hydrateEditorState(partitura(), { measuresCount: 3, measuresConfig: [{ timeSignature: "2/4" }] });
+    assert.deepEqual([0, 1, 2].map(m => getMeasureSignature(estado, m)), ["2/4", "4/4", "4/4"]);
+});
+
+test("no editor, nada é herdado do arranjo que estava na tela", () => {
+    const anterior = partitura(["6/8", "6/8"], {
+        title: "Anterior", bpm: 180, timeSignature: "6/8",
+        repeats: [{ start: 0, end: 1, times: 3 }],
+        selectedSelection: [{ instId: "surdo1", measureIndex: 1 }],
+        loopState: { active: true, empty: false, mode: "measures", startMeasure: 1, endMeasure: 2 },
     });
+    const estado = hydrateEditorState(anterior, { instruments: [] });
+    assert.deepEqual(
+        [estado.title, estado.bpm, estado.timeSignature, estado.measuresCount, estado.repeats, estado.selectedSelection],
+        ["Novo arranjo", 90, "4/4", 1, [], []],
+    );
+    assert.deepEqual(estado.measuresConfig, [{ timeSignature: "4/4" }]);
+    assert.equal(estado.loopState.active, false);
+    assert.equal(estado.loopState.empty, true);
+});
