@@ -19,6 +19,15 @@ function detachFromSavedArrangement() {
     if (window.location.search.includes("id=")) window.history.replaceState(null, "", "/app");
 }
 
+// Depois de trocar de arranjo: o botão de loop volta a apagado, e instrumentos com o mesmo id do anterior não ficam
+// com o volume dele
+function resetLoopAndVolumes() {
+    document.getElementById("btn-loop")?.classList.remove("active");
+    if (window.audioEngine?.isInitialized) {
+        scoreState.instruments.forEach(inst => window.audioEngine.initInstrumentChannel(inst));
+    }
+}
+
 // Instrumentos marcados por padrão em um arranjo novo (os demais aparecem desmarcados)
 const DEFAULT_INSTRUMENTS = ["surdo1", "surdo2", "surdo3", "caixa", "repique", "chocalho", "tamborim"];
 
@@ -92,13 +101,14 @@ export function setupNewArrangementModal() {
                 };
             });
 
-            // Reseta o estado global para o novo arranjo
-            scoreState.title = selectedTitle;
-            scoreState.timeSignature = selectedTimeSig;
-            scoreState.measuresCount = 1;
-            scoreState.measuresConfig = [{ timeSignature: selectedTimeSig }];
-            scoreState.instruments = selectedInstruments;
-            scoreState.repeats = [];
+            // Reseta o estado global para o novo arranjo (o andamento escolhido é mantido)
+            hydrateEditorState(scoreState, {
+                title: selectedTitle,
+                bpm: scoreState.bpm,
+                timeSignature: selectedTimeSig,
+                instruments: selectedInstruments,
+            });
+            resetLoopAndVolumes();
 
             const titleDisplay = document.getElementById("title-display");
             if (titleDisplay) {
@@ -136,11 +146,7 @@ export function setupNewArrangementModal() {
                         }
 
                         hydrateEditorState(scoreState, importedData);
-                        document.getElementById("btn-loop")?.classList.remove("active");
-                        // Instrumentos com o mesmo id do arranjo anterior não podem ficar com o volume dele
-                        if (window.audioEngine?.isInitialized) {
-                            scoreState.instruments.forEach(inst => window.audioEngine.initInstrumentChannel(inst));
-                        }
+                        resetLoopAndVolumes();
 
                         const titleDisplay = document.getElementById("title-display");
                         if (titleDisplay && scoreState.title) {
