@@ -1,5 +1,5 @@
-import { scoreState, createEmptyMeasure, setClipboard, getClipboard } from '../core/state.js';
-import { getInstrumentFamily, checkPasteCompatibility as checkCompatibility } from '../core/scoreLogic.js';
+import { scoreState, setClipboard, getClipboard } from '../core/state.js';
+import { createEmptyMeasureAt, getInstrumentFamily, checkPasteCompatibility as checkCompatibility } from '../core/scoreLogic.js';
 import { historyManager } from '../core/history.js';
 import { showToast } from '../ui/toast.js';
 import { renderScore } from '../ui/renderScore.js';
@@ -22,7 +22,7 @@ export function copySelectedMeasures() {
     scoreState.instruments.forEach(inst => {
         if (selectionByInst[inst.id]) {
             const sortedMeasures = [...selectionByInst[inst.id]].sort((a, b) => a - b);
-            const copiedPatterns = sortedMeasures.map(m => JSON.parse(JSON.stringify(inst.pattern[m] || createEmptyMeasure())));
+            const copiedPatterns = sortedMeasures.map(m => JSON.parse(JSON.stringify(inst.pattern[m] || createEmptyMeasureAt(scoreState, m))));
             const copiedSignatures = sortedMeasures.map(m => {
                 return scoreState.measuresConfig?.[m]?.timeSignature || scoreState.timeSignature || "4/4";
             });

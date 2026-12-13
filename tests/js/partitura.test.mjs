@@ -4,7 +4,7 @@ import {
     TIME_SIGNATURES, BPM_MIN, BPM_MAX, clampBpm, supportsSticking, sanitizeStrokes,
     STROKE_DEFINITIONS, INSTRUMENT_PRESETS, BEAT_WIDTH,
 } from "../../app/static/assets/js/core/constants.js";
-import { createEmptyMeasureForSig, getInstrumentFamily } from "../../app/static/assets/js/core/scoreLogic.js";
+import { createEmptyMeasureForSig, createEmptyMeasureAt, getInstrumentFamily } from "../../app/static/assets/js/core/scoreLogic.js";
 import { isTouchOnly } from "../../app/static/assets/js/core/mode.js";
 
 const TEMPOS = { "2/4": 2, "3/4": 3, "4/4": 4, "5/4": 5, "7/4": 7, "6/8": 2, "9/8": 3, "12/8": 4 };
@@ -34,6 +34,14 @@ test("cada tempo do compasso vazio é um objeto independente", () => {
     const compasso = createEmptyMeasureForSig("4/4");
     compasso[0].notes[0] = "pele-aberto";
     assert.equal(compasso[1].notes[0], null);
+});
+
+test("o compasso vazio segue a fórmula da posição, não a do arranjo", () => {
+    const estado = { timeSignature: "4/4", measuresConfig: [{ timeSignature: "6/8" }, { timeSignature: "7/4" }] };
+    const forma = m => createEmptyMeasureAt(estado, m).map(tempo => tempo.subdivisions);
+    assert.deepEqual(forma(0), [3, 3]);
+    assert.deepEqual(forma(1), [4, 4, 4, 4, 4, 4, 4]);
+    assert.deepEqual(forma(2), [4, 4, 4, 4]); // sem configuração própria: a do arranjo
 });
 
 test("fórmula desconhecida ou ausente cria um compasso 4/4", () => {

@@ -26,6 +26,11 @@ export function createEmptyMeasureForSig(timeSigKey) {
     return measureData;
 }
 
+// Compasso vazio para a posição m: cada compasso pode ter a sua própria fórmula
+export function createEmptyMeasureAt(state, m) {
+    return createEmptyMeasureForSig(getMeasureSignature(state, m));
+}
+
 export function getInstrumentFamily(instId) {
     if (!instId) return "";
     if (instId.startsWith("surdo")) return "surdo";

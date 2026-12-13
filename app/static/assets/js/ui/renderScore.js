@@ -1,7 +1,8 @@
 import { icon } from './icon.js';
-import { scoreState, createEmptyMeasure, createEmptyMeasureForSig, getClipboard, isInstrumentHidden, openVolumePanels } from '../core/state.js';
+import { scoreState, createEmptyMeasureForSig, getClipboard, isInstrumentHidden, openVolumePanels } from '../core/state.js';
 import { TIME_SIGNATURES, BEAT_WIDTH, getVolumeIcon, supportsSticking } from '../core/constants.js';
 import { createBeamsSVG, getStrokeVisual } from './beams.js';
+import { createEmptyMeasureAt } from '../core/scoreLogic.js';
 import { updateToolbarPalettes } from './toolbar.js';
 import { renderRepeats } from './repeat.js';
 import { updateLoopBarVisuals } from './loop.js';
@@ -108,7 +109,7 @@ function renderSidebar(sidebarList) {
 
     scoreState.instruments.forEach((inst, index) => {
         while (inst.pattern.length < scoreState.measuresCount) {
-            inst.pattern.push(createEmptyMeasure());
+            inst.pattern.push(createEmptyMeasureAt(scoreState, inst.pattern.length));
         }
 
         const card = document.createElement("div");

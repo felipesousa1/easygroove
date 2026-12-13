@@ -1,4 +1,5 @@
-import { scoreState, createEmptyMeasure, openVolumePanels } from '../core/state.js';
+import { scoreState, openVolumePanels } from '../core/state.js';
+import { createEmptyMeasureAt } from '../core/scoreLogic.js';
 import { INSTRUMENT_PRESETS, getVolumeIcon } from '../core/constants.js';
 import { historyManager } from '../core/history.js';
 import { isStudyMode, isTouchOnly } from '../core/mode.js';
@@ -295,7 +296,7 @@ function runInstrumentAction(action, instId) {
         delete cloned.solo; // a cópia não herda o solo
         scoreState.instruments.splice(instIndex + 1, 0, cloned);
     } else if (action === "clear-inst") {
-        inst.pattern = inst.pattern.map(() => createEmptyMeasure());
+        inst.pattern = inst.pattern.map((_, m) => createEmptyMeasureAt(scoreState, m));
     } else {
         return;
     }

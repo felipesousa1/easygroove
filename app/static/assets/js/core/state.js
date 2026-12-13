@@ -132,8 +132,3 @@ export const scoreState = {
 export function createEmptyMeasureForSig(timeSigKey = scoreState.timeSignature) {
     return buildEmptyMeasure(timeSigKey);
 }
-
-// Manter essa função para retrocompatibilidade com o estado padrão "4/4"
-export function createEmptyMeasure() {
-    return createEmptyMeasureForSig(scoreState.timeSignature || "4/4");
-}
