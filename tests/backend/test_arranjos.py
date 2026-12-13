@@ -57,12 +57,20 @@ def test_atualizar_pode_manter_o_proprio_nome_mas_nao_usar_o_de_outro(ana):
     assert ana.put(url, json={"name": "   "}).status_code == 400
 
 
-@pytest.mark.xfail(strict=True, reason="defeito: PUT com name ou score_data nulos estoura erro 500")
-@pytest.mark.parametrize("campo", ["name", "score_data"])
-def test_atualizar_com_campo_nulo_nao_quebra(ana, campo):
+@pytest.mark.parametrize("corpo", [{"name": None}, {"score_data": None}, {"name": None, "score_data": None}])
+def test_atualizar_ignora_campos_nulos(ana, corpo):
     criado = criar_arranjo(ana)
-    resposta = ana.put(f"/api/arrangements/{criado['id']}", json={campo: None})
-    assert resposta.status_code < 500
+    resposta = ana.put(f"/api/arrangements/{criado['id']}", json=corpo)
+    assert resposta.status_code == 200
+    assert resposta.json()["name"] == criado["name"]
+    assert resposta.json()["score_data"] == criado["score_data"]
+    assert ana.get("/api/arrangements").status_code == 200
+
+
+def test_atualizar_campo_nulo_nao_impede_o_outro(ana):
+    criado = criar_arranjo(ana)
+    resposta = ana.put(f"/api/arrangements/{criado['id']}", json={"name": "Outro", "score_data": None})
+    assert resposta.json()["name"] == "Outro" and resposta.json()["score_data"] == criado["score_data"]
 
 
 def test_excluir_remove_tambem_os_vinculos(ana, session):

@@ -187,9 +187,10 @@ def update_arrangement(
             detail="Arranjo não encontrado.",
         )
 
-    update_data = arrangement_in.model_dump(exclude_unset=True)
+    # Campo nulo vale como não enviado: gravá-lo quebraria o arranjo (e a listagem) com erro 500
+    update_data = arrangement_in.model_dump(exclude_unset=True, exclude_none=True)
 
-    if "name" in update_data and update_data["name"] is not None:
+    if "name" in update_data:
         clean_name = normalize_name(update_data["name"])
         if not clean_name:
             raise HTTPException(
