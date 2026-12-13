@@ -172,8 +172,9 @@ export async function loadArrangementFromURL() {
             const btnLoop = document.getElementById("btn-loop");
             if (btnLoop) btnLoop.classList.remove("active");
 
-            if (window.audioEngine && audioEngine.isInitialized) {
-                audioEngine.initInstruments();
+            // Áudio já ligado (play antes de o arranjo chegar): cria os canais e aplica os volumes dele
+            if (window.audioEngine?.isInitialized) {
+                scoreState.instruments.forEach(inst => window.audioEngine.initInstrumentChannel(inst));
             }
 
             renderScore();
