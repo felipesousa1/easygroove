@@ -109,8 +109,3 @@
   border-color: #ffffff !important;
 }
 
-.tool-stroke.active .stroke-ring-accent {
-  border-color: #ffffff !important;
-  background-color: #ffffff !important;
-  box-shadow: 0 0 0 1.5px var(--color-purple-primary) inset !important;
-}

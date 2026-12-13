@@ -1,4 +1,4 @@
-import { scoreState, setSelectionClipboard } from '../core/state.js';
+import { scoreState, getClipboard, setClipboard } from '../core/state.js';
 import { resetLoop, cancelLoopPicking } from '../ui/loop.js';
 import { copySelectedMeasures, cutSelectedMeasures, pasteClipboardToTarget, clearSelectedMeasures } from './clipboard.js';
 import { addMeasureToEnd, renderScore } from '../ui/renderScore.js';
@@ -54,8 +54,8 @@ export function setupKeyboardShortcuts() {
                 needsRender = true;
             }
 
-            if (window.selectionClipboard) {
-                setSelectionClipboard(null);
+            if (getClipboard()) {
+                setClipboard(null);
                 needsRender = true;
             }
 

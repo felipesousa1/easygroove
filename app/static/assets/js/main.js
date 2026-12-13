@@ -79,14 +79,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 pageReady.then(revealPage);
             });
         } else {
-            // Abre o modal para configurar o novo arranjo
-            setupNewArrangementModal();
+            pageReady.then(revealPage);
         }
 
         setupKeyboardShortcuts();
         handleHelpQueryParams();
-
-        if (!window.location.search.includes("id=")) pageReady.then(revealPage);
     } catch (err) {
         console.error("Erro na inicialização:", err);
         revealPage();

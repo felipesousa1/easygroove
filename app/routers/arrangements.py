@@ -57,7 +57,6 @@ def create_arrangement(
     db_arrangement = Arrangement(
         name=clean_name,
         score_data=arrangement_in.score_data,
-        # collection_id=arrangement_in.collection_id,
         user_id=current_user.id,
     )
     session.add(db_arrangement)
@@ -135,7 +134,6 @@ def duplicate_arrangement(
     score_data = copy.deepcopy(original.score_data) if isinstance(original.score_data, dict) else {}
     score_data["title"] = name
 
-    # A capa não é copiada: cada arranjo gerencia o próprio arquivo de imagem
     duplicate = Arrangement(name=name, score_data=score_data, user_id=current_user.id)
     duplicate.collections = list(original.collections)
     session.add(duplicate)

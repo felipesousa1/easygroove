@@ -9,17 +9,11 @@ export let clipboard = null;
 
 export function setClipboard(data) {
     clipboard = data;
-    window.selectionClipboard = data;
 }
 
 export function getClipboard() {
     return clipboard;
 }
-
-// Aliases para manter compatibilidade com módulos antigos e shortcuts.js
-export const copiedMeasureData = null;
-export function setCopiedMeasureData(data) { setClipboard(data); }
-export function setSelectionClipboard(data) { setClipboard(data); }
 
 // Controle de alterações não salvas
 export let isDirty = false;

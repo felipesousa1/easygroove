@@ -574,17 +574,6 @@ export const audioEngine = {
         this.hasSeekPosition = false;
     },
 
-    toggleMetronome() {
-        this.metronomeEnabled = !this.metronomeEnabled;
-        const btnMetronome = document.getElementById("btn-metronome");
-        const toggleInput = document.getElementById("popover-metronome-toggle");
-
-        if (btnMetronome) btnMetronome.classList.toggle("active", this.metronomeEnabled);
-        if (toggleInput) toggleInput.checked = this.metronomeEnabled;
-
-        return this.metronomeEnabled;
-    },
-
     setMetronomeVolume(vol) {
         this.metronomeVolume = Math.min(Math.max(vol, 0), 100);
     },
@@ -987,11 +976,6 @@ export const audioEngine = {
                 instSynths.main.triggerAttackRelease("A3", "32n", this.startTime(instSynths.main, execTime), 0.4);
             }
         }
-    },
-
-    triggerOfflineStroke(inst, stroke, time) {
-        if (!this.isInitialized) this.init();
-        this.triggerStroke(inst, stroke, time);
     },
 
     async previewStroke(instId, strokeType) {

@@ -435,28 +435,6 @@ export function setupMainMenuEvents() {
         });
     }
 
-    document.getElementById("menu-opt-tour")?.addEventListener("click", () => {
-        menuDropdown.classList.remove("active");
-        if (window.startInteractiveTour) window.startInteractiveTour();
-    });
-
-    document.getElementById("menu-opt-shortcuts")?.addEventListener("click", () => {
-        menuDropdown.classList.remove("active");
-        const helpModal = document.getElementById("help-modal");
-        if (helpModal) {
-            helpModal.classList.add("active");
-            helpModal.querySelectorAll(".help-tab-btn").forEach(b => b.classList.remove("active"));
-            helpModal.querySelectorAll(".help-tab-panel").forEach(p => p.classList.remove("active"));
-
-            const shortcutTab = helpModal.querySelector('[data-tab="shortcuts"]');
-            const shortcutPanel = document.getElementById("help-tab-shortcuts");
-            if (shortcutTab && shortcutPanel) {
-                shortcutTab.classList.add("active");
-                shortcutPanel.classList.add("active");
-            }
-        }
-    });
-
     document.getElementById("menu-opt-help")?.addEventListener("click", () => {
         menuDropdown.classList.remove("active");
         const helpModal = document.getElementById("help-modal");

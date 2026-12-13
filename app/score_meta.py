@@ -3,7 +3,7 @@
 O `score_data` não tem schema fixo (arranjos antigos podem não ter vários campos),
 então toda leitura aqui tolera chaves ausentes.
 """
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from markupsafe import Markup
 

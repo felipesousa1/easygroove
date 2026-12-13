@@ -2,7 +2,7 @@ import json
 import os
 
 from sqlalchemy import event
-from sqlmodel import SQLModel, create_engine, Session
+from sqlmodel import create_engine, Session
 
 # JSON compacto no banco (sem espaços): ~10 % menor, útil em bancos gratuitos com pouco espaço
 def _json_serializer(obj):

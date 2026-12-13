@@ -371,18 +371,6 @@
   font-family: 'Inter', sans-serif;
 }
 
-.lib-filters {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.lib-filter-label {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
 .lib-sort-select {
   appearance: none;
   -webkit-appearance: none;
@@ -1145,8 +1133,7 @@
   opacity: 0.85;
 }
 
-.lib-footer-col a,
-.lib-footer-link {
+.lib-footer-col a {
   color: #e9d5ff;
   font-family: 'Inter', sans-serif;
   font-size: 0.9rem;
@@ -1157,8 +1144,7 @@
   cursor: pointer;
 }
 
-.lib-footer-col a:hover,
-.lib-footer-link:hover {
+.lib-footer-col a:hover {
   color: #ffffff;
   text-decoration: underline;
 }

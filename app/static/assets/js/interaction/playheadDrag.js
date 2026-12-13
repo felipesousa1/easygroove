@@ -1,5 +1,5 @@
 import { scoreState } from '../core/state.js';
-import { xToPosition, measureX } from '../ui/loop.js';
+import { xToPosition } from '../ui/loop.js';
 import { getZoomRatio } from '../ui/zoom.js';
 
 // Move o playhead manualmente: clique na régua acima dos compassos ou arraste da cabeça

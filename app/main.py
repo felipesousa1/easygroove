@@ -1,12 +1,14 @@
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from typing import Optional
-from fastapi import Cookie, Depends, FastAPI, Request, status
-from fastapi.responses import RedirectResponse
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from sqlmodel import Session, SQLModel, select
+from sqlalchemy.orm import selectinload
+from sqlmodel import Session, SQLModel, col, desc, func, select
 
 from app.database import engine, get_session
 from app.models.domain import User, Collection, Arrangement, ArrangementCollectionLink  # noqa: F401
@@ -14,13 +16,6 @@ from app.routers import arrangements, auth, collections
 from app.auth.security import decode_access_token
 from app.config import SITE
 from app.score_meta import get_arrangement_meta, render_score_preview
-
-from typing import Optional
-from fastapi import Cookie, Depends, FastAPI, HTTPException, Query, Request, status
-from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy.orm import selectinload
-from sqlmodel import col, desc, func, select
-from datetime import datetime, timezone
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

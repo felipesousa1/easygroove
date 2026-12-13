@@ -169,8 +169,7 @@
   }
 
   .lib-modal-content,
-  .modal-content,
-  .help-modal-content {
+  .modal-content {
     max-height: 90dvh;
     overflow-y: auto;
   }

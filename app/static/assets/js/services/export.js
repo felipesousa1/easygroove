@@ -64,7 +64,6 @@ export function setupExportEvents() {
 function bufferToWav(buffer) {
     const numChannels = buffer.numberOfChannels;
     const sampleRate = buffer.sampleRate;
-    const format = 1;
     const bitDepth = 16;
 
     let result;

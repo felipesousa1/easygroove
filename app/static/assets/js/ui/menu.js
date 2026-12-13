@@ -1,7 +1,6 @@
 import { scoreState, getClipboard } from '../core/state.js';
 import { historyManager } from '../core/history.js';
 import { isStudyMode } from '../core/mode.js';
-import { TIME_SIGNATURES } from '../core/constants.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 import { keepInViewport } from './placement.js';
@@ -13,7 +12,6 @@ export { createEmptyMeasureForSig };
 export function setupMeasureMenuEvents() {
     const measuresTrack = document.getElementById("measures-track");
     const dropdown = document.getElementById("measure-dropdown");
-    const measureTimeSigSelect = document.getElementById("measure-timesig-select");
 
     if (!measuresTrack || !dropdown) return;
 
@@ -53,22 +51,9 @@ export function setupMeasureMenuEvents() {
             btnPaste.classList.toggle("disabled", !hasCopiedData);
         }
 
-        if (measureTimeSigSelect) {
-            const currentSig = scoreState.measuresConfig?.[activeMeasureIndex]?.timeSignature || scoreState.timeSignature || "4/4";
-            measureTimeSigSelect.value = currentSig;
-        }
-
         dropdown.classList.add("visible");
         keepInViewport(dropdown);
     });
-
-    if (measureTimeSigSelect) {
-        measureTimeSigSelect.addEventListener("change", (e) => {
-            if (activeMeasureIndex === null) return;
-            setColumnTimeSignature(activeMeasureIndex, e.target.value);
-            dropdown.classList.remove("visible");
-        });
-    }
 
     dropdown.addEventListener("click", (e) => {
         const item = e.target.closest(".dropdown-item");

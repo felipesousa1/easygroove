@@ -2,7 +2,7 @@
 // O estado fica em core/mode.js; a maior parte da diferença visual é CSS (body.study-mode, em css/editor/study.css) e os
 // pontos de edição consultam isStudyMode() por conta própria.
 import { isStudyMode, isTouchOnly, setStudyMode } from '../core/mode.js';
-import { scoreState, setSelectionClipboard } from '../core/state.js';
+import { scoreState, setClipboard } from '../core/state.js';
 import { renderScore } from './renderScore.js';
 import { showToast } from './toast.js';
 
@@ -29,7 +29,7 @@ function leaveEditing() {
     document.querySelectorAll("#measure-dropdown, #instrument-dropdown, #add-instrument-dropdown").forEach(el => el.classList.remove("visible", "active"));
     document.getElementById("selection-quick-toolbar")?.remove();
     scoreState.selectedSelection = [];
-    setSelectionClipboard(null);
+    setClipboard(null);
 }
 
 export function setupStudyModeEvents() {
