@@ -87,7 +87,15 @@ Veja `.env.example`.
 
 ## Auto-hospedagem
 
-Qualquer grupo pode rodar sua própria instância do EasyGroove. Para uso local ou em rede interna, basta seguir a seção [Instalação e Execução](#instalação-e-execução) (SQLite, sem configuração). Para uma instância pública, use um servidor com Python 3.10+, defina as variáveis de ambiente acima (com `EASYGROOVE_ENV=production` e um Postgres em `DATABASE_URL`) e execute com `uvicorn app.main:app --host 0.0.0.0 --port 8000` atrás de um proxy reverso com HTTPS.
+Qualquer grupo pode rodar sua própria instância do EasyGroove. Para uso local ou em rede interna, basta seguir a seção [Instalação e Execução](#instalação-e-execução) (SQLite, sem configuração). Para uma instância pública, use um servidor com Python 3.10+, defina as variáveis de ambiente acima (com `EASYGROOVE_ENV=production` e um Postgres em `DATABASE_URL`) e execute com `uvicorn app.main:app --host 127.0.0.1 --port 8000` atrás de um proxy reverso com HTTPS.
+
+**Configure o proxy para substituir o cabeçalho `X-Forwarded-For`, e não acrescentar a ele.** Os limites de tentativas por IP (login, cadastro e recuperação de senha) usam o primeiro endereço desse cabeçalho: se o proxy mantiver o valor enviado pelo visitante, dá para burlá-los inventando um IP a cada requisição. No Nginx:
+
+```nginx
+proxy_set_header X-Forwarded-For $remote_addr;   # não use $proxy_add_x_forwarded_for
+```
+
+Pelo mesmo motivo, não exponha a porta do uvicorn diretamente à internet (se o proxy estiver em outra máquina ou contêiner, use `--host 0.0.0.0` e restrinja a porta no firewall). Na Vercel o cabeçalho já é definido pela plataforma.
 
 ## Contribuindo
 
