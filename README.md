@@ -1,22 +1,24 @@
 # EasyGroove
 
-Plataforma web de código aberto para escrita, reprodução e organização de partituras simplificadas de percussão de ritmos brasileiros. Backend desenvolvido com FastAPI e SQLModel, frontend com Jinja2 e HTMX e um editor em JavaScript puro, com reprodução sonora no navegador via Web Audio API (Tone.js).
+Plataforma web livre para escrever, ouvir e estudar arranjos de percussão de ritmos brasileiros. Em baterias universitárias, blocos e grupos de percussão, os arranjos costumam ser transmitidos oralmente e memorizados nos ensaios, e as ferramentas de notação existentes ou exigem a leitura de partitura tradicional, ou são pagas e fechadas. O EasyGroove adota uma notação em grade, em que cada linha é um instrumento e cada célula é uma subdivisão do tempo, para que ritmistas, arranjadores e mestres de bateria, inclusive pessoas sem formação musical formal, possam registrar levadas, bossas e convenções e estudá-las fora dos ensaios.
 
-<!-- Capturas de tela: adicione imagens em docs/ e descomente as linhas abaixo
+O projeto foi desenvolvido como Trabalho de Conclusão de Curso voltado à extensão no Bacharelado em Ciência da Computação do IME-USP. O servidor usa FastAPI e SQLModel, as páginas usam Jinja2 e HTMX, e o editor é escrito em JavaScript puro, sem etapa de *build*, com reprodução sonora no navegador pela Web Audio API (Tone.js).
+
+**Acesse:** https://easygroove.vercel.app
+
 ![Editor de partituras](docs/editor.png)
-![Biblioteca de arranjos](docs/biblioteca.png)
 -->
 
 ## Funcionalidades
 
-- **Editor em grade:** notação por subdivisão temporal, com toques (*strokes*) específicos de cada instrumento — surdos de 1ª, 2ª e 3ª, caixa, repique, tamborim, chocalho, agogô, xequerê, triângulo e timbal.
-- **Métricas flexíveis:** fórmula de compasso por compasso e subdivisões dos tempos personalizáveis.
-- **Reprodução:** player com metrônomo, loop, ritornelos, solo/mudo e volume por instrumento, usando amostras gravadas e síntese sonora.
-- **Edição:** desfazer/refazer, seleção multi-instrumento, copiar/colar, pintura por arraste e atalhos de teclado.
+- **Editor em grade:** notação por subdivisão do tempo, com toques específicos de cada instrumento: surdos de primeira, segunda e terceira, caixa, repique, tamborim, chocalho, agogô, xequerê, triângulo e timbal.
+- **Métricas flexíveis:** fórmula de compasso definida por compasso e subdivisão dos tempos personalizável, como tercinas.
+- **Reprodução:** amostras gravadas e síntese sonora, com metrônomo, ajuste de andamento, ritornelos, *loop*, solo, ocultação e volume por instrumento.
+- **Edição:** paleta de toques, preenchimento por arraste, seleção de vários instrumentos, copiar e colar, desfazer e refazer, e atalhos de teclado.
+- **Modo estudo:** a partitura fica travada para ouvir e acompanhar o arranjo sem alterá-lo. No computador, alterna com o modo edição (`Shift+D`); no celular e no tablet, é o modo disponível.
 - **Biblioteca:** arranjos organizados em coleções, com busca, ordenação, duplicação e importação.
 - **Exportação:** arranjo em JSON e áudio em WAV.
-- **Contas:** cadastro, login, recuperação de senha por e-mail e modo convidado.
-- **Responsivo:** uso em computador e celular.
+- **Contas:** cadastro, login, recuperação de senha por e-mail e modo convidado, sem necessidade de cadastro.
 
 ## Requisitos
 - Python 3.10+
