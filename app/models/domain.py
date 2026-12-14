@@ -45,6 +45,13 @@ class Arrangement(SQLModel, table=True):
         link_model=ArrangementCollectionLink
     )
 
+class EmailConfirmation(SQLModel, table=True):
+    """E-mails confirmados pelo link enviado no cadastro. Fica em tabela própria para não exigir ALTER TABLE
+    no banco já existente; a confirmação não é exigida para entrar."""
+    user_id: int = Field(foreign_key="user.id", primary_key=True)
+    confirmed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
 class AttemptLog(SQLModel, table=True):
     """Registro de tentativas (login falho, cadastro, recuperação de senha) para o limite de frequência.
     Fica no banco porque na Vercel cada requisição pode cair numa instância diferente."""

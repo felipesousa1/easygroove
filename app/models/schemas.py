@@ -55,7 +55,12 @@ class UserRead(BaseModel):
     email: str
 
     model_config = ConfigDict(from_attributes=True)
-        
+
+
+class UserRegistered(UserRead):
+    email_enviado: bool = False  # confirmação e boas-vindas
+
+
 class CollectionCreate(BaseModel):
     name: str
 

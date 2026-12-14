@@ -223,6 +223,15 @@
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
+        // Volta do link de confirmação de e-mail
+        const emailConfirmado = urlParams.get('email_confirmado');
+        if (emailConfirmado !== null) {
+            const aviso = emailConfirmado === "1" ? loginSuccessMsg : document.getElementById("login-error-msg");
+            aviso.textContent = emailConfirmado === "1" ? "E-mail confirmado!" : "Link de confirmação inválido ou expirado.";
+            aviso.style.display = "block";
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
         function showSection(section) {
             [loginSection, registerSection, forgotSection, resetSection].forEach(s => s.style.display = "none");
             section.style.display = "block";
@@ -268,10 +277,13 @@
                     method: "POST", headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ username: document.getElementById("reg-username").value.trim(), email: document.getElementById("reg-email").value.trim(), password: pwd })
                 });
-                if (!res.ok) throw new Error((await res.json()).detail || "Erro ao criar conta.");
+                const conta = await res.json();
+                if (!res.ok) throw new Error(conta.detail || "Erro ao criar conta.");
                 document.getElementById("register-form").reset();
                 showSection(loginSection);
-                loginSuccessMsg.textContent = "Conta criada com sucesso! Faça login."; loginSuccessMsg.style.display = "block";
+                loginSuccessMsg.textContent = conta.email_enviado
+                    ? "Conta criada! Faça login. Enviamos um e-mail de confirmação e outro de boas-vindas (veja também o spam)."
+                    : "Conta criada com sucesso! Faça login."; loginSuccessMsg.style.display = "block";
             } catch (error) { err.textContent = error.message; err.style.display = "block"; }
             finally { btn.disabled = false; btn.textContent = "Cadastrar"; }
         });

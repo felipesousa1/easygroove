@@ -11,7 +11,7 @@ from conftest import SENHA, cadastrar, entrar
 def test_cadastro_com_sucesso_guarda_so_o_hash(client, session):
     resposta = cadastrar(client)
     assert resposta.status_code == 201
-    assert resposta.json() == {"id": 1, "username": "ana", "email": "ana@exemplo.com"}
+    assert resposta.json() == {"id": 1, "username": "ana", "email": "ana@exemplo.com", "email_enviado": False}
     guardada = session.exec(select(User)).one().hashed_password
     assert guardada != SENHA and verify_password(SENHA, guardada)
 

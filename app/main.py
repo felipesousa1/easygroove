@@ -70,9 +70,10 @@ async def get_login(
     request: Request,
     current_user: Optional[User] = Depends(get_user_from_cookie),
 ):
-    # Destino do redirecionamento de quem não está logado (ex.: /biblioteca) e do link de recuperação de senha por e-mail.
-    # Com ?reset_token= a página de login sempre abre, mesmo para quem já está logado, para poder redefinir a senha.
-    if current_user and "reset_token" not in request.query_params:
+    # Destino do redirecionamento de quem não está logado (ex.: /biblioteca) e dos links enviados por e-mail.
+    # Vindo de um deles a página de login sempre abre, mesmo para quem já está logado: para redefinir a senha
+    # ou ver o resultado da confirmação do e-mail.
+    if current_user and not {"reset_token", "email_confirmado"} & set(request.query_params):
         return RedirectResponse(url="/biblioteca", status_code=status.HTTP_303_SEE_OTHER)
     return templates.TemplateResponse(request=request, name="login.html")
 

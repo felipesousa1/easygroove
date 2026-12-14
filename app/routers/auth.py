@@ -2,12 +2,13 @@ import hashlib
 import logging
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response, status
+from fastapi.responses import RedirectResponse
 from sqlmodel import Session, func, select
 from pydantic import BaseModel
 from datetime import datetime, timedelta, timezone
 from app.auth import ratelimit
 from app.auth.dependencies import get_current_user
-from app.auth.email import email_configured, reset_link, send_reset_email
+from app.auth.email import confirm_link, email_configured, reset_link, send_reset_email, send_signup_emails
 import jwt
 
 from app.auth.security import (
@@ -20,8 +21,8 @@ from app.auth.security import (
     verify_password,
 )
 from app.database import get_session
-from app.models.domain import User
-from app.models.schemas import UserCreate, UserLogin, UserRead
+from app.models.domain import EmailConfirmation, User
+from app.models.schemas import UserCreate, UserLogin, UserRead, UserRegistered
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 log = logging.getLogger("easygroove.auth")
@@ -50,7 +51,29 @@ def _fingerprint(hashed_password: str) -> str:
     return hashlib.sha256(hashed_password.encode()).hexdigest()[:16]
 
 
-@router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+def _enviar_emails_de_cadastro(user: User) -> bool:
+    """Envia a confirmação e as boas-vindas. Uma falha no envio não desfaz o cadastro."""
+    # Sem "sub": este token não pode servir de cookie de login
+    expire = datetime.now(timezone.utc) + timedelta(days=7)
+    token = jwt.encode(
+        {"uid": user.id, "email": user.email, "type": "email_confirm", "exp": expire},
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
+    if email_configured():
+        try:
+            send_signup_emails(user.email, token)
+            return True
+        except Exception:
+            log.exception("Falha ao enviar os e-mails de cadastro")
+    elif not IS_PRODUCTION:
+        print(f"\n[EMAIL SIMULADO] Confirmação de cadastro para {user.email}\nLink: {confirm_link(token)}\n")
+    else:
+        log.warning("Conta criada, mas o envio de e-mail não está configurado (veja .env.example)")
+    return False
+
+
+@router.post("/register", response_model=UserRegistered, status_code=status.HTTP_201_CREATED)
 def register(user_in: UserCreate, request: Request, session: Session = Depends(get_session)):
     ip = ratelimit.client_ip(request)
     ratelimit.enforce(session, "register", ip, *CADASTRO_POR_IP, MSG_MUITAS)
@@ -77,7 +100,24 @@ def register(user_in: UserCreate, request: Request, session: Session = Depends(g
     session.commit()
     session.refresh(db_user)
     ratelimit.record(session, "register", ip)
-    return db_user
+    enviado = _enviar_emails_de_cadastro(db_user)
+    return UserRegistered(id=db_user.id, username=db_user.username, email=db_user.email, email_enviado=enviado)
+
+
+@router.get("/confirm-email")
+def confirm_email(token: str, session: Session = Depends(get_session)):
+    """Destino do link do e-mail: registra a confirmação e volta para a tela de login com o resultado."""
+    try:
+        dados = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user = session.get(User, int(dados["uid"])) if dados.get("type") == "email_confirm" else None
+    except Exception:  # expirado, assinatura inválida etc.
+        user = None
+
+    confirmado = bool(user and user.email == dados.get("email"))
+    if confirmado and not session.get(EmailConfirmation, user.id):
+        session.add(EmailConfirmation(user_id=user.id))
+        session.commit()
+    return RedirectResponse(f"/login?email_confirmado={int(confirmado)}", status_code=status.HTTP_303_SEE_OTHER)
 
 
 @router.post("/login")
